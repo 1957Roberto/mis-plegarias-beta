@@ -1,5 +1,5 @@
-const CACHE='mp-beta-pages-v2';
-const CORE=['./','./index.html','./app.js?v=beta1','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./exterior_icon-180.png','./exterior_icon-192.png','./exterior_icon-512%20(1).png'];
+const CACHE='mp-beta-pages-v3';
+const CORE=['./','./index.html','./app.js?v=beta1','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./exterior_icon-180.png','./exterior_icon-192.png','./exterior_icon-512%20(1).png','./logo-interior.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mp-beta-pages-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||!u.href.startsWith(self.registration.scope))return; e.respondWith(fetch(e.request).catch(async()=>{const cache=await caches.open(CACHE);return await cache.match(e.request)|| (e.request.mode==='navigate'?await cache.match('./index.html'):null)||Response.error();}));});
