@@ -703,7 +703,7 @@ function translate(){lang=language();document.documentElement.lang=lang;const li
 function show(next){page=next;document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==next));window.scrollTo(0,0)}
 function startEditor(id=null){editing=id;const entry=entries.find(x=>x.id===id);original=entry?.text||'';$('body').value=original;show('editor');$('body').focus()}
 function list(which){filter=which;renderList();show('listing')}
-function renderList(){const target=$('items');target.replaceChildren();$('listTitle').textContent=filter==='answered'?t('answered'):t('my');const filtered=entries.filter(x=>filter!=='answered'||x.answered).sort((a,b)=>b.created-a.created);if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=t('empty');target.append(p);return}for(const e of filtered){const b=document.createElement('button');b.className='card entry';const date=document.createElement('div');date.className='muted';date.textContent=new Date(e.created).toLocaleDateString(lang);const status=document.createElement('span');status.className='pill';status.textContent=e.answered?t('done'):t('pending');const p=document.createElement('p');p.textContent=e.text;b.append(date,status,p);b.onclick=()=>{selected=e.id;renderDetail();show('detail')};target.append(b)}}
+function renderList(){const target=$('items');target.replaceChildren();$('listTitle').textContent=filter==='answered'?t('answered'):t('my');const filtered=entries.filter(x=>filter!=='answered'||x.answered).sort((a,b)=>b.created-a.created);if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=t('empty');target.append(p);return}for(const e of filtered){const b=document.createElement('button');b.className='card entry';const date=document.createElement('div');date.className='muted';date.textContent=new Date(e.created).toLocaleDateString(lang);const status=document.createElement('span');status.className='pill';status.textContent=e.answered?t('done'):t('pending');const p=document.createElement('p');p.textContent=e.text;const heading=document.createElement('strong');heading.textContent=prayerLabel13(e);b.append(heading,date,status,p);b.onclick=()=>{selected=e.id;renderDetail();show('detail')};target.append(b)}}
 
 function verTodasLasPlegarias() {
   const contenedor = document.getElementById('items');
@@ -718,7 +718,7 @@ function verTodasLasPlegarias() {
     tarjeta.className = 'card';
 
     const titulo = document.createElement('h3');
-    titulo.textContent = plegaria.name || t('prayer');
+    titulo.textContent = prayerLabel13(plegaria) + ' · ' + new Date(plegaria.created).toLocaleDateString(lang);
 
     const texto = document.createElement('p');
     texto.textContent = plegaria.text || '';
@@ -972,7 +972,7 @@ $('pilotUnlock').onclick=()=>pilotRun(async()=>{const pass=$('pilotPass').value;
 $('pilotPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('pilotUnlock').click();});
 $('pilotRecover').onclick=()=>{pilotClearSecrets();pilotView('pilotReset');pilotStatus('Introducí el código de recuperación de esta prueba.');};
 $('pilotResetCancel').onclick=pilotLock;
-$('pilotResetDo').onclick=()=>{const code=$('pilotResetCode').value,p=$('pilotResetPass').value,q=$('pilotResetConfirm').value;if(!pilotPassword(p,q)){pilotStatus('Introducí dos contraseñas iguales de al menos 12 caracteres.');return;}pilotRun(async()=>{pilotClearSecrets();await MPVaultStore.reset(code,p);pilotView('pilotLocked');pilotStatus('Contraseña restablecida. Desbloqueá con la nueva.');},'No se pudo recuperar la bóveda. Revisá el código y el almacenamiento.');};
+$('pilotResetDo').onclick=()=>{const code=$('pilotResetCode').value,p=$('pilotResetPass').value,q=$('pilotResetConfirm').value;if(!pilotPassword(p,q)){pilotStatus('Introducí dos contraseñas iguales de al menos 12 caracteres.');return;}pilotRun(async()=>{pilotClearSecrets();await MPVaultStore.reset(code,p);retryWrite13(0,0);pilotView('pilotLocked');pilotStatus('Contraseña restablecida. Desbloqueá con la nueva.');},'No se pudo recuperar la bóveda. Revisá el código y el almacenamiento.');};
 $('pilotLock').onclick=pilotLock;
 function pilotIdle(){if(!pilotBusy&&pilotSession&&(!pilotSession.free||pilotPin)&&!pilotQuick&&Date.now()-pilotLast>=300000)pilotPin?pilotQuickLock():pilotLock();}
 for(const ev of ['pointerdown','keydown','input','scroll'])document.addEventListener(ev,()=>{pilotIdle();if(pilotSession&&!pilotQuick)pilotLast=Date.now();},{capture:true,passive:true});
@@ -1132,7 +1132,7 @@ function bkRender(){if(!bkMode)return;const exp=bkMode==='export';$('bkHelp').te
 function bkOpen(mode){bkMode=mode;bkRender();$('bkPanel').hidden=false;if(mode==='export')$('bkPassword').focus();}
 $('bkExport').onclick=()=>{if(!bkAllowed())return;bkReset();bkOpen('export');};
 $('bkImport').onclick=()=>{if(!bkAllowed())return;bkReset();bkOpen('import');};
-$('bkFind').onclick=()=>{$('bkFile').click();};
+$('bkFind').onclick=()=>{if(!bkAllowed())return;$('bkFile').value='';$('bkFile').click();};
 $('bkChange').onclick=()=>{bkChanging=true;$('bkPassword').value='';bkRender();};
 $('bkFile').onchange=()=>{if(!bkAllowed())return;const f=$('bkFile').files[0];if(!f)return;if(f.size>MPBackup.LIMIT){$('bkStatus').textContent=t('bkTooLarge');return;}bkSelected=f;bkRender();$('bkPassword').focus();};
 $('bkCancel').onclick=bkReset;
@@ -1149,7 +1149,7 @@ $('bkExecute').onclick=async()=>{
   }else{
    if(!file||file.size>MPBackup.LIMIT)throw Error('Invalid file');const incoming=await MPBackup.read(JSON.parse(await file.text()),p);const merged=MPBackup.merge(current,incoming);
    if(merged.prayers.length===current.prayers.length&&merged.gratitudes.length===current.gratitudes.length){msg='bkNoChange';}
-   else if(confirm(t('bkAsk'))){await pilotSession.save({...merged,pin:pilotPin});entries=merged.prayers;gratitudes=merged.gratitudes;counts={p:merged.prayers.length-current.prayers.length,g:merged.gratitudes.length-current.gratitudes.length};msg='bkCount';}else{msg='';}
+   else {await pilotSession.save({...merged,pin:pilotPin});entries=merged.prayers;gratitudes=merged.gratitudes;counts={p:merged.prayers.length-current.prayers.length,g:merged.gratitudes.length-current.gratitudes.length};msg='bkCount';}
   }
   bkReset();
  }catch(e){console.error('Backup:',e.name);}
@@ -1193,7 +1193,7 @@ const migrationWords={
 for(const l of Object.keys(migrationWords)){const [a,b,c]=migrationWords[l];Object.assign(dict[l],{migrationAsk:a,migrationNotice:b,aboutWarning:c});}
 const previewWarnings={"es": "Versión BETA · Evaluación. Usá datos no sensibles hasta completar las pruebas.", "en": "BETA · Evaluation. Use non-sensitive data until testing is complete.", "pt": "Versão BETA · Avaliação. Use dados não sensíveis até concluir os testes.", "fr": "Version BÊTA · Évaluation. Utilisez des données non sensibles jusqu’à la fin des tests.", "it": "Versione BETA · Valutazione. Usa dati non sensibili fino al termine dei test.", "de": "BETA · Testversion. Verwende bis zum Abschluss der Tests keine sensiblen Daten."};
 function releaseNotice(){for(const e of document.querySelectorAll('.releasePreviewNotice')){e.hidden=releaseOrigin;e.textContent=previewWarnings[lang]||previewWarnings.es;}const n=$('releaseLegacyNotice');let exists=false;try{exists=releaseOrigin&&(localStorage.getItem('mp-prayers')!==null||localStorage.getItem('mp-gratitudes')!==null);}catch{exists=releaseOrigin;}n.hidden=!exists;n.textContent=t('migrationNotice');}
-function releaseShareMessage(){const e=entries.find(x=>x.id===selected);return e?e.text+($('shareInvitation').checked?'\n\n'+t('name')+' — '+recommendationUrl:''):'';}
+function releaseShareMessage(){const e=entries.find(x=>x.id===selected);return e?(e.answered?t('answeredShare13')+'\n\n':'')+e.text+($('shareInvitation').checked?'\n\n'+t('name')+' — '+recommendationUrl:''):'';}
 function releaseShareUpdate(){$('shareText').textContent=releaseShareMessage();$('shareSend').disabled=!$('shareConsent').checked;}
 function releaseShareClear(){$('sharePreview').classList.add('hidden');$('shareText').textContent='';$('shareConsent').checked=false;$('shareInvitation').checked=false;$('shareSend').disabled=true;}
 $('shareOpen').onclick=()=>{if(!pilotSession||pilotQuick||pilotBusy)return;releaseShareClear();$('sharePreview').classList.remove('hidden');releaseShareUpdate();};
@@ -1276,4 +1276,17 @@ $('bkSuggest').onclick=()=>{if(!bkAllowed()||bkMode!=='export'||!bkFirst())retur
 const reset12=bkReset;bkReset=function(){reset12();$('bkPassword').type='password';};
 const wa12=document.createElement('button');wa12.className='btn';wa12.type='button';wa12.dataset.i='recWhatsApp';$('shareSend').parentElement.after(wa12);wa12.onclick=()=>{if(!pilotSession||pilotQuick||pilotBusy||!$('shareConsent').checked||$('sharePreview').classList.contains('hidden'))return;location.href='https://wa.me/?text='+encodeURIComponent(releaseShareMessage());};
 const update12=releaseShareUpdate;releaseShareUpdate=function(){update12();wa12.disabled=!$('shareConsent').checked;};$('shareConsent').onchange=releaseShareUpdate; $('shareInvitation').onchange=releaseShareUpdate;wa12.disabled=true;
+translate();
+
+// V13: stable numeric record reference, localized sharing and vault retry delay.
+function prayerLabel13(e){if(e.name||e.title)return e.name||e.title;let n=2166136261;for(const c of e.id)n=Math.imul(n^c.charCodeAt(0),16777619);return t('prayer')+' '+String(n>>>0).padStart(10,'0');}
+const words13={es:['Mi petición a Dios ha sido atendida.','Demasiados intentos. Esperá {s} segundos o recuperá tu contraseña.','Contraseña incorrecta o bóveda no disponible. Intentos restantes: {n}.','Elegí el archivo de tu copia guardada. Luego escribí su contraseña.'],en:['God has answered my prayer.','Too many attempts. Wait {s} seconds or recover your password.','Incorrect password or vault unavailable. Attempts remaining: {n}.','Choose your saved backup file, then enter its password.'],pt:['Meu pedido a Deus foi atendido.','Muitas tentativas. Aguarde {s} segundos ou recupere sua senha.','Senha incorreta ou cofre indisponível. Tentativas restantes: {n}.','Escolha o arquivo da cópia salva e digite a senha.'],fr:['Ma prière à Dieu a été exaucée.','Trop de tentatives. Attendez {s} secondes ou récupérez votre mot de passe.','Mot de passe incorrect ou coffre indisponible. Tentatives restantes : {n}.','Choisissez votre fichier de sauvegarde puis saisissez son mot de passe.'],it:['La mia preghiera a Dio è stata esaudita.','Troppi tentativi. Attendi {s} secondi o recupera la password.','Password errata o cassaforte non disponibile. Tentativi rimasti: {n}.','Scegli il file della copia salvata e inserisci la password.'],de:['Mein Gebet zu Gott wurde erhört.','Zu viele Versuche. Warte {s} Sekunden oder stelle dein Passwort wieder her.','Falsches Passwort oder Tresor nicht verfügbar. Verbleibende Versuche: {n}.','Wähle deine Sicherungsdatei und gib ihr Passwort ein.']};
+for(const l of Object.keys(words13))['answeredShare13','vaultWait13','vaultFail13','backupGuide13'].forEach((k,i)=>dict[l][k]=words13[l][i]);
+const retryKey13='vault-retries-v13';
+function retryRead13(){try{return JSON.parse(pilotPrefs.getItem(retryKey13)||'{}')||{};}catch{return {};}}
+function retryWrite13(n,until){pilotPrefs.setItem(retryKey13,JSON.stringify({n,until}));}
+function retryWait13(){return Math.max(0,Math.ceil(((retryRead13().until||0)-Date.now())/1000));}
+$('pilotUnlock').onclick=()=>{if(pilotBusy)return;const wait=retryWait13();if(wait){pilotClearSecrets();pilotStatus(t('vaultWait13').replace('{s}',wait));return;}const p=$('pilotPass').value;if(!p)return;pilotRun(async()=>{pilotClearSecrets();try{const session=await MPVaultStore.open(p);retryWrite13(0,0);pilotEnter(session);}catch{const n=(retryRead13().until?0:retryRead13().n||0)+1;retryWrite13(n,n>=5?Date.now()+60000:0);pilotStatus(n>=5?t('vaultWait13').replace('{s}',60):t('vaultFail13').replace('{n}',5-n));}},'No se pudo desbloquear: contraseña incorrecta o problema con la bóveda.');};
+const bkRender13=bkRender;bkRender=function(){bkRender13();if(bkMode==='import'){$('bkGuide13').hidden=false;$('bkGuide13').textContent=t('backupGuide13');}else $('bkGuide13').hidden=true;};
+const bkReset13=bkReset;bkReset=function(){bkReset13();$('bkGuide13').hidden=true;};
 translate();
