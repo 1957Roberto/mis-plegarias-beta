@@ -185,7 +185,7 @@ if (location.origin === 'https://1957roberto.github.io' && !location.pathname.st
    const updated=await root.MPVault.resetPassword(saved.envelope,credential,password,method);
    return (await cas(saved.revision,updated)).revision;
  }
- root.MPVaultStore=Object.freeze({mode:async()=>{const r=await read();return !r?"new":r.envelope?.free===true?"free":"protected";},createFree:()=>cas(null,{free:true,records:{prayers:[],gratitudes:[],pin:null}}),openFree:async()=>{const r=await read();if(!r?.envelope?.free)throw Error("Not free");let revision=r.revision,records=r.envelope.records,closed=false;return {free:true,get records(){if(closed)throw Error("Closed");return structuredClone(records);},async save(next){if(closed)throw Error("Closed");const copy=structuredClone(next);const saved=await cas(revision,{free:true,records:copy});revision=saved.revision;records=copy;} ,async erase(credential){if(closed)throw Error('Closed');if(records.pin&&!await pinMatches(credential,records.pin))throw Error('Authentication');await erase(revision);},close(){closed=true;records=null;}};},prepare,confirmPrepared,open,reset,exists:async()=>Boolean(await read())});
+ root.MPVaultStore=Object.freeze({resetRevision:async()=>{const r=await read();return r?.revision??null;},discardLocked:async(expected)=>{if(typeof expected!=='string'||!expected)throw Error('No revision');await erase(expected);},mode:async()=>{const r=await read();return !r?"new":r.envelope?.free===true?"free":"protected";},createFree:()=>cas(null,{free:true,records:{prayers:[],gratitudes:[],pin:null}}),openFree:async()=>{const r=await read();if(!r?.envelope?.free)throw Error("Not free");let revision=r.revision,records=r.envelope.records,closed=false;return {free:true,get records(){if(closed)throw Error("Closed");return structuredClone(records);},async save(next){if(closed)throw Error("Closed");const copy=structuredClone(next);const saved=await cas(revision,{free:true,records:copy});revision=saved.revision;records=copy;} ,async erase(credential){if(closed)throw Error('Closed');if(records.pin&&!await pinMatches(credential,records.pin))throw Error('Authentication');await erase(revision);},close(){closed=true;records=null;}};},prepare,confirmPrepared,open,reset,exists:async()=>Boolean(await read())});
 })(globalThis);
 
 
@@ -1035,7 +1035,7 @@ $('forgotPinDo').onclick=()=>{
 };
 $('printRecovery').onclick=()=>{if(!pilotRecovery||pilotBusy)return;document.body.classList.add('print-recovery');try{window.print();}finally{document.body.classList.remove('print-recovery');}};
 $('downloadRecovery').onclick=()=>{if(!pilotRecovery||pilotBusy)return;const text=sec270('Mis plegarias · Tarjeta de recuperación')+' · '+$('recoveryIdentity').textContent+'\n\n'+pilotRecovery+'\n\n'+sec270('Guardá este código en privado. No lo compartas.')+'\n';const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='mis-plegarias-tarjeta-'+(pilotPrepared?.vaultId||'local')+'-'+new Date().toLocaleDateString('sv-SE')+'-'+new Date().toTimeString().slice(0,8).replace(/:/g,'-')+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);pilotStatus('Se inició la descarga de la tarjeta. Guardala en un lugar privado.');};
-(async()=>{try{if(!crypto.subtle||!indexedDB)throw Error('Unavailable');const mode=await MPVaultStore.mode();if(mode==='protected')pilotLock();else if(mode==='free'){const session=await MPVaultStore.openFree();if(session.records.pin)freeLock(session);else enterFree(session);}else{pilotView('welcome');pilotStatus('');}}catch{pilotView('');pilotStatus('No hay acceso al almacenamiento cifrado en este visor. Abrí el HTML descargado en Chrome.');}})();
+// Initial entry is handled by welcomeBoot163 after all handlers are installed.
 
 
 ;
@@ -1316,7 +1316,7 @@ const v15Words={"es": {"v15Home": "Volver al inicio", "v15HomeHint": "Regresá a
 for(const l of Object.keys(v15Words))Object.assign(dict[l],v15Words[l]);
 let returning15=false;
 function welcomeLabels15(){
- $('welcomeStart').textContent=t(returning15?'v15Continue':'welcomeStart');
+ $('welcomeStart').textContent=t('welcomeStart');
  document.querySelector('#welcome [data-i="freeNotice"]').textContent=t(returning15?'v15Returning':'freeNotice');
 }
 const translate15=translate;translate=function(){translate15();welcomeLabels15();};
@@ -1390,3 +1390,35 @@ $('catCreate16').onclick=()=>catChange16('create');$('catEditorCreate16').onclic
 const catTranslate16=translate;translate=function(){catTranslate16();if(page==='editor')catSelect16($('catEditor16'),false,$('catEditor16').value);};
 const catScrub16=pilotScrub;pilotScrub=function(){catScrub16();$('catManageWrap16').open=false;};
 translate();
+
+// V16.2: explicit destructive reset from a locked beta, never unlocks or reads records.
+const lockedResetWords162={"es": ["Solo si no podés recuperar el acceso: esta opción borra todos los registros de esta instalación sin desbloquearlos. No se pueden recuperar sin una copia de seguridad válida.", "Para confirmar el borrado definitivo, escribí BORRAR.", "BORRAR", "No se realizó el borrado."], "en": ["Only if you cannot recover access: this deletes all records in this installation without unlocking them. They cannot be recovered without a valid backup.", "To confirm permanent deletion, type DELETE.", "DELETE", "Nothing was deleted."], "pt": ["Somente se não puder recuperar o acesso: esta opção apaga todos os registros desta instalação sem desbloqueá-los. Não será possível recuperá-los sem uma cópia de segurança válida.", "Para confirmar a exclusão definitiva, digite APAGAR.", "APAGAR", "Nada foi apagado."], "fr": ["Uniquement si vous ne pouvez pas récupérer l’accès : cette option supprime toutes les données de cette installation sans les déverrouiller. Sans sauvegarde valide, elles seront irrécupérables.", "Pour confirmer la suppression définitive, saisissez EFFACER.", "EFFACER", "Aucune donnée n’a été supprimée."], "it": ["Solo se non puoi recuperare l’accesso: questa opzione cancella tutti i dati di questa installazione senza sbloccarli. Non saranno recuperabili senza una copia di sicurezza valida.", "Per confermare la cancellazione definitiva, digita CANCELLA.", "CANCELLA", "Nessun dato è stato cancellato."], "de": ["Nur wenn du den Zugang nicht wiederherstellen kannst: Diese Option löscht alle Einträge dieser Installation, ohne sie zu entsperren. Ohne gültige Sicherung sind sie nicht wiederherstellbar.", "Gib zur Bestätigung der endgültigen Löschung LÖSCHEN ein.", "LÖSCHEN", "Es wurde nichts gelöscht."]};
+for(const [l,w] of Object.entries(lockedResetWords162))['lockedHint162','lockedPrompt162','lockedToken162','lockedCanceled162'].forEach((k,i)=>dict[l][k]=w[i]);
+async function lockedReset162(){
+ if(releaseOrigin||pilotBusy||$('pilotGate').hidden||($('pilotLocked').hidden&&$('pilotPinGate').hidden))return;
+ await pilotRun(async()=>{
+  const revision=await MPVaultStore.resetRevision();if(!revision)throw Error('Missing record');
+  if(!confirm(t('lockedHint162')+'\n\n'+t('v15Confirm1')))return;
+  const answer=prompt(t('lockedPrompt162'));if(answer===null)return;
+  if(answer.trim()!==t('lockedToken162')){alert(t('lockedCanceled162'));return;}
+  await MPVaultStore.discardLocked(revision);
+  if(pilotSession){pilotSession.close();pilotSession=null;}
+  for(const k of ['mp-font-size','backup-created-v10','free-pin-until',retryKey13]){pilotMap.delete(k);try{localStorage.removeItem(preferenceKey(k));}catch{}}
+  location.reload();
+ },t('v15Error'));
+}
+for(const id of ['lockedReset162','pinReset162']){$(id).onclick=lockedReset162;$(id).hidden=releaseOrigin;}
+translate();
+
+// V16.3: welcome on every fresh launch, before opening any record.
+async function welcomeBoot163(){
+ $('welcomeStart').disabled=true;
+ pilotView('welcome');
+ try{
+  if(!crypto.subtle||!indexedDB)throw Error('Unavailable');
+  const mode=await MPVaultStore.mode();
+  returning15=mode!=='new';welcomeLabels15();pilotStatus('');
+  $('welcomeStart').disabled=false;
+ }catch{pilotStatus(t('sec270_78'));}
+}
+welcomeBoot163();
