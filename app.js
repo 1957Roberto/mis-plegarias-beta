@@ -1389,7 +1389,13 @@ async function catChange16(mode,id){if(!pilotSession||pilotBusy||pilotQuick)retu
 $('catFilter16').onchange=e=>{categoryFilter16=e.target.value;renderList();};
 $('catCreate16').onclick=()=>catChange16('create');$('catEditorCreate16').onclick=()=>catChange16('create');
 const catTranslate16=translate;translate=function(){catTranslate16();if(page==='editor')catSelect16($('catEditor16'),false,$('catEditor16').value);};
-const catScrub16=pilotScrub;pilotScrub=function(){catScrub16();$('catManageWrap16').open=false;};
+// V17.1: native button with explicit accessible panel state.
+function catManageOpen171(open){
+ $('catManageToggle171').setAttribute('aria-expanded',String(Boolean(open)));
+ $('catManagePanel171').hidden=!open;
+}
+$('catManageToggle171').onclick=()=>{catManageOpen171($('catManageToggle171').getAttribute('aria-expanded')!=='true');};
+const catScrub16=pilotScrub;pilotScrub=function(){catScrub16();catManageOpen171(false);};
 translate();
 
 // V16.2: explicit destructive reset from a locked beta, never unlocks or reads records.
