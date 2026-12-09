@@ -695,6 +695,16 @@ document.getElementById('backGratitudes').addEventListener('click', () => {
   show('gratitudeEditor');
 });
 
+// V16: categories live with prayers in the same local/encrypted record.
+const catDefaults16=['personal','family','friends','contacts'].map(k=>({id:'preset-'+k,name:''}));
+function catNormalize16(value, legacyDefaults=true){
+ if(value===undefined)return legacyDefaults?structuredClone(catDefaults16):[];
+ if(!Array.isArray(value)||value.length>10000)throw Error('Invalid categories');
+ const seen=new Set();return value.map(c=>{if(!c||typeof c.id!=='string'||!c.id||c.id.length>256||seen.has(c.id)||typeof c.name!=='string'||c.name.length>80||(!c.name.trim()&&!catDefaults16.some(x=>x.id===c.id)))throw Error('Invalid category');seen.add(c.id);return {id:c.id,name:c.name.trim()};});
+}
+let categories16=[], categoryFilter16='', originalCat16='';
+function catId16(e){return categories16.some(c=>c.id===e?.categoryId)?e.categoryId:'';}
+function catMatches16(e){return !categoryFilter16||(categoryFilter16==='@none'?!catId16(e):catId16(e)===categoryFilter16);}
 const $=id=>document.getElementById(id);let preference=pilotPrefs.getItem('mp-language')||'auto';if(!['auto','es','en','pt','fr','it','de'].includes(preference))preference='es';let lang='es';let entries=[];let page='home',editing=null,selected=null,filter='all',original='';
 function language(){const detected=(navigator.languages||[navigator.language||'es']).map(x=>x.split('-')[0]);return preference==='auto'?(detected.find(x=>dict[x])||'es'):preference}
 function t(k){return dict[lang][k]||dict.es[k]||k}
@@ -708,15 +718,15 @@ const taglineLines={
 };
 function translate(){lang=language();document.documentElement.lang=lang;const lines=taglineLines[lang]||taglineLines.es;$('taglineFirst').textContent=lines[0];$('taglineSecond').textContent=lines[1];document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=t(el.dataset.placeholder));$('language').value=preference;document.title=t('name');if(page==='listing')renderList();if(page==='detail')renderDetail()}
 function show(next){page=next;document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==next));window.scrollTo(0,0)}
-function startEditor(id=null){editing=id;const entry=entries.find(x=>x.id===id);original=entry?.text||'';$('body').value=original;show('editor');$('body').focus()}
+function startEditor(id=null){editing=id;const entry=entries.find(x=>x.id===id);original=entry?.text||'';$('body').value=original;originalCat16=entry?catId16(entry):'';catSelect16($('catEditor16'),false,originalCat16);show('editor');$('body').focus()}
 function list(which){filter=which;renderList();show('listing')}
-function renderList(){const target=$('items');target.replaceChildren();$('listTitle').textContent=filter==='answered'?t('answered'):t('my');const filtered=entries.filter(x=>filter!=='answered'||x.answered).sort((a,b)=>b.created-a.created);if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=t('empty');target.append(p);return}for(const e of filtered){const b=document.createElement('button');b.className='card entry';const status=document.createElement('span');status.className='pill';status.textContent=e.answered?t('done'):t('pending');const p=document.createElement('p');p.textContent=e.text;const heading=document.createElement('strong');heading.textContent=prayerDate14(e);b.append(heading,status,p);b.onclick=()=>{selected=e.id;renderDetail();show('detail')};target.append(b)}}
+function renderList(){const target=$('items');target.replaceChildren();$('listTitle').textContent=filter==='answered'?t('answered'):t('my');catListControls16();const filtered=entries.filter(x=>(filter!=='answered'||x.answered)&&catMatches16(x)).sort((a,b)=>b.created-a.created);if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=t('empty');target.append(p);return}for(const e of filtered){const b=document.createElement('button');b.className='card entry';const status=document.createElement('span');status.className='pill';status.textContent=e.answered?t('done'):t('pending');const p=document.createElement('p');p.textContent=e.text;const heading=document.createElement('strong');heading.textContent=prayerDate14(e);b.append(heading,status);const category=categories16.find(c=>c.id===catId16(e));if(category){const label=document.createElement('div');label.className='muted';label.textContent=catName16(category);b.append(label);}b.append(p);b.onclick=()=>{selected=e.id;renderDetail();show('detail')};target.append(b)}}
 
 function verTodasLasPlegarias() {
   const contenedor = document.getElementById('items');
   contenedor.replaceChildren();
 
-  const ordenadas = entries.filter(x => filter !== 'answered' || x.answered).sort(
+  const ordenadas = entries.filter(x => (filter !== 'answered' || x.answered)&&catMatches16(x)).sort(
     (a, b) => new Date(b.created) - new Date(a.created)
   );
 
@@ -731,7 +741,7 @@ function verTodasLasPlegarias() {
     texto.textContent = plegaria.text || '';
     texto.style.whiteSpace = 'pre-wrap';
 
-    tarjeta.append(titulo, texto);
+    tarjeta.append(titulo);const category=categories16.find(c=>c.id===catId16(plegaria));if(category){const label=document.createElement('p');label.className='muted';label.textContent=catName16(category);tarjeta.append(label);}tarjeta.append(texto);
     contenedor.appendChild(tarjeta);
   });
 
@@ -740,10 +750,10 @@ function verTodasLasPlegarias() {
 
 document.getElementById('verTodas').addEventListener('click', verTodasLasPlegarias);
 
-function renderDetail(){const e=entries.find(x=>x.id===selected);if(!e)return list('all');$('detailDate').textContent=prayerDate14(e);$('detailStatus').textContent=e.answered?t('done'):t('pending');$('detailText').textContent=e.text;$('toggle').textContent=e.answered?t('unmark'):t('mark');$('detailThanks').classList.toggle('hidden',!e.thanks);$('thanksText').textContent=e.thanks||'';$('thanksForm').classList.toggle('hidden',!e.answered);$('thanksInput').value=e.thanks||''}
-function back(){if(page==='editor'&&$('body').value!==original&&!confirm(t('unsaved')))return;show('home')}
+function renderDetail(){const e=entries.find(x=>x.id===selected);if(!e)return list('all');$('detailDate').textContent=prayerDate14(e);$('catDetail16').textContent=categories16.find(c=>c.id===catId16(e))?catName16(categories16.find(c=>c.id===catId16(e))):t('catNone16');$('detailStatus').textContent=e.answered?t('done'):t('pending');$('detailText').textContent=e.text;$('toggle').textContent=e.answered?t('unmark'):t('mark');$('detailThanks').classList.toggle('hidden',!e.thanks);$('thanksText').textContent=e.thanks||'';$('thanksForm').classList.toggle('hidden',!e.answered);$('thanksInput').value=e.thanks||''}
+function back(){if(page==='editor'&&($('body').value!==original||$('catEditor16').value!==originalCat16)&&!confirm(t('unsaved')))return;show('home')}
 $('new').onclick=()=>startEditor();
-$('all').onclick=()=>list('all'); $('answered').onclick=()=>list('answered');
+$('all').onclick=()=>{categoryFilter16='';list('all');}; $('answered').onclick=()=>{categoryFilter16='';list('answered');};
 $('settings').onclick=()=>show('preferences');
 document.querySelectorAll('[data-back]').forEach(x=>x.onclick=back);
 $('language').onchange=e=>{preference=e.target.value;pilotPrefs.setItem('mp-language',preference);translate()};
@@ -751,9 +761,10 @@ $('save').onclick=async()=>{
   if(!pilotSession||pilotBusy)return;
   const text=$('body').value.trim();if(!text)return;
   const next=structuredClone(entries);
-  if(editing){const e=next.find(x=>x.id===editing);if(!e)return;e.text=text;}
-  else next.push({id:crypto.randomUUID(),text,created:Date.now(),answered:false,thanks:''});
-  try{await pilotCommit(next,gratitudes);editing=null;list('all');}catch{alert(t('storageError'));}
+  const categoryId=$('catEditor16').value;
+  if(editing){const e=next.find(x=>x.id===editing);if(!e)return;e.text=text;e.categoryId=categoryId;}
+  else next.push({id:crypto.randomUUID(),text,created:Date.now(),answered:false,thanks:'',categoryId});
+  try{await pilotCommit(next,gratitudes);editing=null;categoryFilter16='';list('all');}catch{alert(t('storageError'));}
 };
 $('backList').onclick=()=>list(filter);$('edit').onclick=()=>startEditor(selected);
 $('toggle').onclick=async()=>{
@@ -936,7 +947,7 @@ function sec270SetNotice(s){sec270Notice=s;$('pilotPinNotice').textContent=sec27
 const pilotView=id=>{for(const e of $('pilotGate').querySelectorAll('section'))e.hidden=e.id!==id;window.scrollTo(0,0);};
 const pilotClearSecrets=()=>{for(const id of ['pilotPass1','pilotPass2','pilotAckCode','pilotPass','pilotResetCode','pilotResetPass','pilotResetConfirm','forgotPinPassword','forgotPinNew','forgotPinConfirm'])$(id).value='';};
 function pilotScrub(){
-  entries=[];gratitudes=[];original='';editing=null;selected=null;gratitudeEditingId=null;filter='all';
+  entries=[];gratitudes=[];categories16=[];categoryFilter16='';originalCat16='';for(const id of ['catEditor16','catFilter16','catManage16','catDetail16'])$(id).replaceChildren();original='';editing=null;selected=null;gratitudeEditingId=null;filter='all';
   for(const id of ['body','gratitudeTitle','gratitudeText','thanksInput'])$(id).value='';
   for(const id of ['items','gratitudeItems','detailText','thanksText','detailDate','detailStatus'])$(id).replaceChildren();
   $('pilotApp').hidden=true;$('pilotApp').inert=true;$('pilotGate').hidden=false;window.scrollTo(0,0);
@@ -949,16 +960,16 @@ function pilotLock(){
  pilotPin=null;pilotQuick=false;pilotPinFails=0;pilotScrub();pilotView('pilotLocked');pilotStatus('Bóveda cerrada.');
 }
 function pilotEnter(session){
-  pilotSession=session;const r=session.records;entries=r.prayers;gratitudes=r.gratitudes;pilotPin=checkPinConfig(r.pin);pilotQuick=false;pilotPinFails=0;pilotPinRender();
+  pilotSession=session;const r=session.records;entries=r.prayers;gratitudes=r.gratitudes;categories16=catNormalize16(r.categories);categoryFilter16='';pilotPin=checkPinConfig(r.pin);pilotQuick=false;pilotPinFails=0;pilotPinRender();
   pilotClearSecrets();pilotLast=Date.now();$('pilotGate').hidden=true;$('pilotApp').hidden=false;$('pilotApp').inert=false;show('home');
 }
-async function pilotCommit(prayers,thanks){
+async function pilotCommit(prayers,thanks,cats=categories16){
   if(!pilotSession||pilotQuick||pilotBusy)throw Error('Sesión no disponible');
   pilotBusy=true;$('pilotApp').inert=true;
   try{
-    const next={prayers:structuredClone(prayers),gratitudes:structuredClone(thanks),pin:pilotPin};
+    const next={prayers:structuredClone(prayers),gratitudes:structuredClone(thanks),categories:catNormalize16(cats),pin:pilotPin};
     await pilotSession.save(next);
-    entries=next.prayers;gratitudes=next.gratitudes;
+    entries=next.prayers;gratitudes=next.gratitudes;categories16=next.categories;
   }finally{pilotBusy=false;pilotLast=Date.now();$('pilotApp').inert=!pilotSession;}
 }
 async function pilotRun(fn, error){
@@ -1001,7 +1012,7 @@ $('pilotPinSave').onclick=async()=>{if(pilotBusy||pilotQuick||!pilotSession||!pi
  if(mode==='set'&&(!pinValid(v,n)||v!==q)){sec270SetNotice('Introducí dos PIN iguales de la longitud elegida.');return;}
  pilotBusy=true;$('pilotApp').inert=true;let forceClose=false;
  try{if(pilotPin&&!await pinMatches(old,pilotPin)){pilotPinFails++;forceClose=pilotPinFails>=5;$('pilotOldPin').value='';sec270SetNotice('PIN incorrecto.');return;}
- const next=mode==='disable'?null:await pinMake(v,n);if(next&&pilotSession.free){const code=pinHex(crypto.getRandomValues(new Uint8Array(16)));next.recovery=await pinHash(code,next.salt);if(!await showPinRecoveryCard(code))return;}await pilotSession.save({prayers:entries,gratitudes:gratitudes,pin:next});pilotPin=next;pilotPinFails=0;pilotPinCancelForm();pilotPinRender();sec270SetNotice('Configuración guardada.');
+ const next=mode==='disable'?null:await pinMake(v,n);if(next&&pilotSession.free){const code=pinHex(crypto.getRandomValues(new Uint8Array(16)));next.recovery=await pinHash(code,next.salt);if(!await showPinRecoveryCard(code))return;}await pilotSession.save({prayers:entries,gratitudes:gratitudes,categories:categories16,pin:next});pilotPin=next;pilotPinFails=0;pilotPinCancelForm();pilotPinRender();sec270SetNotice('Configuración guardada.');
  }catch{sec270SetNotice('No se pudo guardar la configuración.');}finally{pilotBusy=false;$('pilotApp').inert=false;pilotLast=Date.now();if(forceClose){if(pilotSession?.free)freeLock(pilotSession);else pilotLock();}}};
 function pilotQuickLock(){if(!pilotSession||!pilotPin||pilotBusy||pilotQuick)return;pilotQuick=true;pilotScrub();$('pilotPinInput').maxLength=pilotPin.length;$('pilotPinHint').textContent=sec270('Introducí tu PIN de {n} dígitos.',pilotPin.length);pilotView('pilotPinGate');pilotStatus('Sesión bloqueada.');$('pilotPinInput').focus({preventScroll:true});window.scrollTo(0,0);}
 $('pilotQuickLock').onclick=pilotQuickLock;$('pilotPinFull').onclick=pilotLock;
@@ -1112,11 +1123,12 @@ const MPBackup=(()=>{
   if(!r||!Array.isArray(r.prayers)||!Array.isArray(r.gratitudes))throw Error('Invalid records');
   if(!r.prayers.every(x=>x&&id(x.id)&&str(x.text)&&time(x.created)&&typeof x.answered==='boolean'&&(x.thanks===undefined||str(x.thanks)))||!r.gratitudes.every(x=>x&&id(x.id)&&str(x.title)&&str(x.text)&&date(x.date)&&(x.created===undefined||time(x.created))))throw Error('Invalid records');
   for(const a of [r.prayers,r.gratitudes])if(new Set(a.map(x=>x.id)).size!==a.length)throw Error('Duplicate IDs');
-  return {prayers:r.prayers.map(x=>({id:x.id,text:x.text,created:x.created,answered:x.answered,thanks:x.thanks??''})),gratitudes:r.gratitudes.map(x=>({id:x.id,title:x.title,text:x.text,date:x.date,...(x.created===undefined?{}:{created:x.created})}))};
+  const cats=catNormalize16(r.categories,false);const ids=new Set(cats.map(c=>c.id));
+  return {categories:cats,prayers:r.prayers.map(x=>({id:x.id,text:x.text,created:x.created,answered:x.answered,thanks:x.thanks??'',categoryId:ids.has(x.categoryId)?x.categoryId:''})),gratitudes:r.gratitudes.map(x=>({id:x.id,title:x.title,text:x.text,date:x.date,...(x.created===undefined?{}:{created:x.created})}))};
  }
  async function create(r,p){const clean=valid(r);const {envelope}=await MPVault.create(clean,p);const result={format:F,version:1,envelope};if(JSON.stringify(await read(result,p))!==JSON.stringify(clean))throw Error('Verification');if(JSON.stringify(result).length>LIMIT)throw Error('File too large');return result;}
  async function read(b,p){if(!b||b.format!==F||b.version!==1||!b.envelope||typeof b.envelope.records?.data!=='string'||b.envelope.records.data.length>LIMIT)throw Error('Invalid backup');const h=await MPVault.unlock(b.envelope,p);try{return valid(h.records);}finally{h.close();}}
- function merge(current,incoming){const a=valid(current),b=valid(incoming);const combine=(x,y)=>{const m=new Map(x.map(v=>[v.id,v]));for(const v of y)if(!m.has(v.id))m.set(v.id,v);return [...m.values()];};return {prayers:combine(a.prayers,b.prayers),gratitudes:combine(a.gratitudes,b.gratitudes)};}
+ function merge(current,incoming){const a=valid(current),b=valid(incoming);const combine=(x,y)=>{const m=new Map(x.map(v=>[v.id,v]));for(const v of y)if(!m.has(v.id))m.set(v.id,v);return [...m.values()];};return {categories:combine(a.categories,b.categories),prayers:combine(a.prayers,b.prayers),gratitudes:combine(a.gratitudes,b.gratitudes)};}
  return Object.freeze({create,read,merge,LIMIT});
 })();
 const bkKeys=['bkTitle','bkIntro','bkExport','bkImport','bkPassword','bkConfirm','bkCreateHelp','bkRestoreHelp','bkInvalid','bkMismatch','bkDownloaded','bkRestored','bkError','bkAsk','bkTooLarge','bkNoChange'];
@@ -1150,13 +1162,13 @@ $('bkExecute').onclick=async()=>{
  $('bkPassword').value='';$('bkConfirm').value='';pilotBusy=true;$('pilotApp').inert=true;
  let msg='bkError',counts=null;
  try{
-  const current=pilotSession.records;
+  const current={...pilotSession.records,categories:categories16};
   if(mode==='export'){
    const b=await MPBackup.create(current,p);const url=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='mis-plegarias-respaldo-'+new Date().toLocaleDateString('sv-SE')+'-'+new Date().toTimeString().slice(0,8).replace(/:/g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);pilotPrefs.setItem('backup-created-v10','1');msg='bkDownloaded';
   }else{
    if(!file||file.size>MPBackup.LIMIT)throw Error('Invalid file');const incoming=await MPBackup.read(JSON.parse(await file.text()),p);const merged=MPBackup.merge(current,incoming);
-   if(merged.prayers.length===current.prayers.length&&merged.gratitudes.length===current.gratitudes.length){msg='bkNoChange';}
-   else {await pilotSession.save({...merged,pin:pilotPin});entries=merged.prayers;gratitudes=merged.gratitudes;counts={p:merged.prayers.length-current.prayers.length,g:merged.gratitudes.length-current.gratitudes.length};msg='bkCount';}
+   if(merged.prayers.length===current.prayers.length&&merged.gratitudes.length===current.gratitudes.length&&merged.categories.length===current.categories.length){msg='bkNoChange';}
+   else {await pilotSession.save({...merged,pin:pilotPin});entries=merged.prayers;gratitudes=merged.gratitudes;categories16=merged.categories;counts={p:merged.prayers.length-current.prayers.length,g:merged.gratitudes.length-current.gratitudes.length};msg='bkCount';}
   }
   bkReset();
  }catch(e){console.error('Backup:',e.name);}
@@ -1355,4 +1367,26 @@ $('v15Reset').onclick=async()=>{
 };
 // Always hide free-mode actions when entering a protected vault.
 const enter15=pilotEnter;pilotEnter=function(session){enter15(session);$('freeSecurity').hidden=!session.free;document.querySelector('#pilotApp [data-i=sec270_50]').hidden=!!session.free;$('pilotLock').hidden=!!session.free;};
+translate();
+
+// V16 category interface — labels are localized; custom names remain as entered.
+const catWords16={
+ es:['Categoría','Todas las categorías','Sin categoría','Personales','Familiares','Amigos','Conocidos','Crear categoría','Renombrar','Eliminar categoría','Nombre de la categoría (máximo 80 caracteres)','Ya existe una categoría con ese nombre.','¿Eliminar esta categoría? Sus plegarias se conservarán sin categoría.','Administrar categorías','Elegí una categoría o dejá la plegaria sin clasificar.','Ingresá un nombre válido.'],
+ en:['Category','All categories','Uncategorized','Personal','Family','Friends','Acquaintances','Create category','Rename','Delete category','Category name (up to 80 characters)','A category with this name already exists.','Delete this category? Its prayers will be kept uncategorized.','Manage categories','Choose a category or leave the prayer uncategorized.','Enter a valid name.'],
+ pt:['Categoria','Todas as categorias','Sem categoria','Pessoais','Familiares','Amigos','Conhecidos','Criar categoria','Renomear','Excluir categoria','Nome da categoria (até 80 caracteres)','Já existe uma categoria com esse nome.','Excluir esta categoria? Suas orações serão mantidas sem categoria.','Gerenciar categorias','Escolha uma categoria ou deixe a oração sem categoria.','Digite um nome válido.'],
+ fr:['Catégorie','Toutes les catégories','Sans catégorie','Personnelles','Famille','Amis','Connaissances','Créer une catégorie','Renommer','Supprimer la catégorie','Nom de la catégorie (80 caractères maximum)','Une catégorie porte déjà ce nom.','Supprimer cette catégorie ? Ses prières seront conservées sans catégorie.','Gérer les catégories','Choisissez une catégorie ou laissez la prière sans catégorie.','Saisissez un nom valide.'],
+ it:['Categoria','Tutte le categorie','Senza categoria','Personali','Familiari','Amici','Conoscenti','Crea categoria','Rinomina','Elimina categoria','Nome della categoria (massimo 80 caratteri)','Esiste già una categoria con questo nome.','Eliminare questa categoria? Le preghiere saranno conservate senza categoria.','Gestisci categorie','Scegli una categoria o lascia la preghiera senza categoria.','Inserisci un nome valido.'],
+ de:['Kategorie','Alle Kategorien','Ohne Kategorie','Persönlich','Familie','Freunde','Bekannte','Kategorie erstellen','Umbenennen','Kategorie löschen','Kategoriename (maximal 80 Zeichen)','Eine Kategorie mit diesem Namen existiert bereits.','Diese Kategorie löschen? Ihre Gebete bleiben ohne Kategorie erhalten.','Kategorien verwalten','Wähle eine Kategorie oder lasse das Gebet ohne Kategorie.','Gib einen gültigen Namen ein.']};
+const catKeys16=['catLabel16','catAll16','catNone16','catpersonal16','catfamily16','catfriends16','catcontacts16','catCreate16','catRename16','catDelete16','catPrompt16','catDuplicate16','catConfirm16','catManageLabel16','catHelp16','catInvalid16'];
+for(const [l,words] of Object.entries(catWords16))catKeys16.forEach((k,i)=>dict[l][k]=words[i]);
+function catName16(c){return c.name||t('cat'+c.id.slice(7)+'16');}
+function catOption16(select,id,label){const o=document.createElement('option');o.value=id;o.textContent=label;select.append(o);}
+function catSelect16(select,filtering,value){select.replaceChildren();if(filtering)catOption16(select,'',t('catAll16'));catOption16(select,filtering?'@none':'',t('catNone16'));for(const c of categories16)catOption16(select,c.id,catName16(c));select.value=value; if(select.selectedIndex<0)select.selectedIndex=0;}
+function catListControls16(){catSelect16($('catFilter16'),true,categoryFilter16);categoryFilter16=$('catFilter16').value;const manage=$('catManage16');manage.replaceChildren();for(const c of categories16){const row=document.createElement('div');row.className='card';const name=document.createElement('strong');name.textContent=catName16(c);name.style.overflowWrap='anywhere';const actions=document.createElement('div');actions.className='row';actions.style.marginTop='8px';const rename=rButton('catRename16',()=>catChange16('rename',c.id));const del=rButton('catDelete16',()=>catChange16('delete',c.id));del.classList.add('danger');rename.classList.add('small');del.classList.add('small');actions.append(rename,del);row.append(name,actions);manage.append(row);}}
+async function catChange16(mode,id){if(!pilotSession||pilotBusy||pilotQuick)return;const found=categories16.find(c=>c.id===id);if(mode!=='create'&&!found)return;let next=structuredClone(categories16),prayers=structuredClone(entries);let newId='';if(mode==='delete'){if(!confirm(t('catConfirm16')))return;next=next.filter(c=>c.id!==id);for(const e of prayers)if(e.categoryId===id)e.categoryId='';}else{const input=prompt(t('catPrompt16'),found?catName16(found):'');if(input===null)return;const name=input.trim();if(!name||name.length>80){alert(t('catInvalid16'));return;}if(next.some(c=>c.id!==id&&catName16(c).toLocaleLowerCase(lang)===name.toLocaleLowerCase(lang))){alert(t('catDuplicate16'));return;}if(mode==='create'){newId=crypto.randomUUID();next.push({id:newId,name});}else next.find(c=>c.id===id).name=name;}
+ try{await pilotCommit(prayers,gratitudes,next);if(page==='editor'){catSelect16($('catEditor16'),false,newId||$('catEditor16').value);}else{if(categoryFilter16===id&&mode==='delete')categoryFilter16='';renderList();}}catch{alert(t('storageError'));}}
+$('catFilter16').onchange=e=>{categoryFilter16=e.target.value;renderList();};
+$('catCreate16').onclick=()=>catChange16('create');$('catEditorCreate16').onclick=()=>catChange16('create');
+const catTranslate16=translate;translate=function(){catTranslate16();if(page==='editor')catSelect16($('catEditor16'),false,$('catEditor16').value);};
+const catScrub16=pilotScrub;pilotScrub=function(){catScrub16();$('catManageWrap16').open=false;};
 translate();

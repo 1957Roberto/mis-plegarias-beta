@@ -61,7 +61,7 @@
 <button class="btn" data-i="settings" id="settings">Configuración</button>
 </div>
 </section>
-<section class="hidden" id="editor"><div class="top"><h2 data-i="write">Escribir una plegaria</h2><button class="btn small" data-back="" data-i="back">Volver</button></div><textarea data-placeholder="placeholder" id="body" maxlength="20000" placeholder="Escribí aquí..."></textarea><div style="margin-top:12px"><strong data-i="dictateTitle">También podés dictar tu plegaria</strong><p class="muted" data-i="dictate"></p></div><div class="row" style="margin-top:12px"><button class="btn primary" data-i="save" id="save">Guardar</button><button class="btn" data-back="" data-i="cancel">Cancelar</button></div></section>
+<section class="hidden" id="editor"><div class="top"><h2 data-i="write">Escribir una plegaria</h2><button class="btn small" data-back="" data-i="back">Volver</button></div><div style="margin:12px 0"><label for="catEditor16" data-i="catLabel16">Categoría</label><select id="catEditor16"></select><p class="muted" data-i="catHelp16"></p><button type="button" class="btn small" id="catEditorCreate16" data-i="catCreate16">Crear categoría</button></div><textarea data-placeholder="placeholder" id="body" maxlength="20000" placeholder="Escribí aquí..."></textarea><div style="margin-top:12px"><strong data-i="dictateTitle">También podés dictar tu plegaria</strong><p class="muted" data-i="dictate"></p></div><div class="row" style="margin-top:12px"><button class="btn primary" data-i="save" id="save">Guardar</button><button class="btn" data-back="" data-i="cancel">Cancelar</button></div></section>
 <section class="hidden" id="gratitudeEditor">
 <div class="top">
 <h2 data-i="gratitudesTitle">Agradecimientos espontáneos</h2>
@@ -96,9 +96,9 @@
 <div class="list" id="gratitudeItems"></div>
 </section>
 <section class="hidden" id="listing"><div class="top"><h2 id="listTitle"></h2><button class="btn small" data-back="" data-i="back">Volver</button></div>
-<button class="btn" data-i="viewAllFull" id="verTodas">Ver todas completas</button>
+<div style="margin:12px 0"><label for="catFilter16" data-i="catLabel16">Categoría</label><select id="catFilter16"></select><details id="catManageWrap16" style="margin:12px 0"><summary data-i="catManageLabel16">Administrar categorías</summary><div id="catManage16" class="list" style="margin:10px 0"></div><button type="button" class="btn small" id="catCreate16" data-i="catCreate16">Crear categoría</button></details></div><button class="btn" data-i="viewAllFull" id="verTodas">Ver todas completas</button>
 <div class="list" id="items"></div></section>
-<section class="hidden" id="detail"><div class="top"><h2 data-i="prayer">Plegaria</h2><button class="btn small" data-i="back" id="backList">Volver</button></div><div class="card"><div class="toolbar"><span class="muted" id="detailDate"></span><span class="pill" id="detailStatus"></span></div><p id="detailText"></p><div class="hidden" id="detailThanks"><strong data-i="gratitude">Agradecimiento</strong><p id="thanksText"></p></div></div><div class="row" style="margin-top:14px"><button class="btn" data-i="edit" id="edit">Editar</button><button class="btn primary" data-i="mark" id="toggle">Marcar atendida</button></div>
+<section class="hidden" id="detail"><div class="top"><h2 data-i="prayer">Plegaria</h2><button class="btn small" data-i="back" id="backList">Volver</button></div><div class="card"><div class="toolbar"><span class="muted" id="detailDate"></span><span class="pill" id="detailStatus"></span></div><p class="muted" id="catDetail16"></p><p id="detailText"></p><div class="hidden" id="detailThanks"><strong data-i="gratitude">Agradecimiento</strong><p id="thanksText"></p></div></div><div class="row" style="margin-top:14px"><button class="btn" data-i="edit" id="edit">Editar</button><button class="btn primary" data-i="mark" id="toggle">Marcar atendida</button></div>
 <div class="hidden" id="thanksForm"><p data-i="gratitudePrompt">¿Querés añadir un agradecimiento? (Opcional)</p><textarea id="thanksInput" style="min-height:100px"></textarea><button class="btn primary" data-i="save" id="saveThanks">Guardar</button></div><button class="btn danger" data-i="delete" id="delete" style="margin-top:14px">Eliminar plegaria</button><button class="btn" data-i="share" id="shareOpen" style="margin-top:14px;width:100%">Compartir</button><div aria-label="Vista previa" class="card hidden" id="sharePreview" style="margin-top:14px">
 <h2 data-i="sharePreview">Vista previa del mensaje</h2>
 <p id="shareText" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
@@ -186,4 +186,4 @@
 </div></section>
 </main>
 <footer class="footer"><strong data-i="invite">Invitación opcional</strong><p data-i="channel">Reflexiones y mensajes de esperanza: El pastor terrenal que continúa (WhatsApp).</p><p><a class="channel-link" data-i="channelOpen" href="https://whatsapp.com/channel/0029VbCs8jo3wtb4uWKIyX2p" rel="noopener noreferrer" target="_blank">Visitar el canal de WhatsApp</a></p><p class="muted" data-i="channelLanguage"></p><p data-i="noads">Sin anuncios · Sin cuentas · Sin compartir plegarias</p></footer></div>
-<dialog id="pinRecoveryDialog"></dialog><script src="app.js?v=beta15"></script></body></html>
+<dialog id="pinRecoveryDialog"></dialog><script src="app.js?v=beta16"></script></body></html>
