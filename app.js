@@ -143,6 +143,13 @@ if (location.origin === 'https://1957roberto.github.io' && !location.pathname.st
    }catch(e){error=e;tx.abort();}};
    tx.oncomplete=()=>resolve(next);tx.onabort=()=>reject(error||tx.error||Error('Guardado abortado'));tx.onerror=()=>{};
  });}finally{db.close();}}
+ async function erase(expected){
+   const db=await dbOpen();try{return await new Promise((resolve,reject)=>{
+     const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE),req=store.get(ID);let error;
+     req.onsuccess=()=>{try{if(!req.result||req.result.revision!==expected)throw Error('Conflict');store.delete(ID);}catch(e){error=e;tx.abort();}};
+     tx.oncomplete=()=>resolve();tx.onabort=()=>reject(error||tx.error||Error('Reset aborted'));tx.onerror=()=>{};
+   });}finally{db.close();}
+ }
  async function prepare(password,records){
    const current=await read(); if(current && !current.envelope?.free)throw Error('Ya existe una bóveda'); if(current?.envelope?.free) records=current.envelope.records;
    const {envelope,recoveryCode}=await root.MPVault.create(records,password);
@@ -170,7 +177,7 @@ if (location.origin === 'https://1957roberto.github.io' && !location.pathname.st
          if(!closed)session.records=snapshot;
          return next.revision;
        }finally{busy=false;}
-     },close(){closed=true;session.close();}};
+     } ,async erase(password){if(closed||busy)throw Error('Closed');busy=true;try{const saved=await read();if(!saved||saved.revision!==revision)throw Error('Conflict');const proof=await root.MPVault.unlock(saved.envelope,password);proof.close();await erase(revision);}finally{busy=false;}},close(){closed=true;session.close();}};
    return handle;
  }
  async function reset(credential,password,method='recovery'){
@@ -178,7 +185,7 @@ if (location.origin === 'https://1957roberto.github.io' && !location.pathname.st
    const updated=await root.MPVault.resetPassword(saved.envelope,credential,password,method);
    return (await cas(saved.revision,updated)).revision;
  }
- root.MPVaultStore=Object.freeze({mode:async()=>{const r=await read();return !r?"new":r.envelope?.free===true?"free":"protected";},createFree:()=>cas(null,{free:true,records:{prayers:[],gratitudes:[],pin:null}}),openFree:async()=>{const r=await read();if(!r?.envelope?.free)throw Error("Not free");let revision=r.revision,records=r.envelope.records,closed=false;return {free:true,get records(){if(closed)throw Error("Closed");return structuredClone(records);},async save(next){if(closed)throw Error("Closed");const copy=structuredClone(next);const saved=await cas(revision,{free:true,records:copy});revision=saved.revision;records=copy;},close(){closed=true;records=null;}};},prepare,confirmPrepared,open,reset,exists:async()=>Boolean(await read())});
+ root.MPVaultStore=Object.freeze({mode:async()=>{const r=await read();return !r?"new":r.envelope?.free===true?"free":"protected";},createFree:()=>cas(null,{free:true,records:{prayers:[],gratitudes:[],pin:null}}),openFree:async()=>{const r=await read();if(!r?.envelope?.free)throw Error("Not free");let revision=r.revision,records=r.envelope.records,closed=false;return {free:true,get records(){if(closed)throw Error("Closed");return structuredClone(records);},async save(next){if(closed)throw Error("Closed");const copy=structuredClone(next);const saved=await cas(revision,{free:true,records:copy});revision=saved.revision;records=copy;} ,async erase(credential){if(closed)throw Error('Closed');if(records.pin&&!await pinMatches(credential,records.pin))throw Error('Authentication');await erase(revision);},close(){closed=true;records=null;}};},prepare,confirmPrepared,open,reset,exists:async()=>Boolean(await read())});
 })(globalThis);
 
 
@@ -1290,4 +1297,62 @@ function retryWait13(){return Math.max(0,Math.ceil(((retryRead13().until||0)-Dat
 $('pilotUnlock').onclick=()=>{if(pilotBusy)return;const wait=retryWait13();if(wait){pilotClearSecrets();pilotStatus(t('vaultWait13').replace('{s}',wait));return;}const p=$('pilotPass').value;if(!p)return;pilotRun(async()=>{pilotClearSecrets();try{const session=await MPVaultStore.open(p);retryWrite13(0,0);pilotEnter(session);}catch{const n=(retryRead13().until?0:retryRead13().n||0)+1;retryWrite13(n,n>=5?Date.now()+60000:0);pilotStatus(n>=5?t('vaultWait13').replace('{s}',60):t('vaultFail13').replace('{n}',5-n));}},'No se pudo desbloquear: contraseña incorrecta o problema con la bóveda.');};
 const bkRender13=bkRender;bkRender=function(){bkRender13();if(bkMode==='import'){$('bkGuide13').hidden=false;$('bkGuide13').textContent=t('backupGuide13');}else $('bkGuide13').hidden=true;};
 const bkReset13=bkReset;bkReset=function(){bkReset13();$('bkGuide13').hidden=true;};
+translate();
+
+// V15: return to welcome and authenticated, revision-checked reset.
+const v15Words={"es": {"v15Home": "Volver al inicio", "v15HomeHint": "Regresá a la bienvenida sin borrar tus registros.", "v15Reset": "Comenzar desde cero", "v15ResetHint": "Elimina las plegarias, agradecimientos y protección de este dispositivo.", "v15Returning": "Tus registros están guardados. Tu protección de acceso se conserva.", "v15Continue": "Continuar", "v15Confirm1": "Se eliminarán definitivamente tus plegarias, agradecimientos y configuración de seguridad de esta instalación. Guardá antes una copia de seguridad. ¿Querés continuar?", "v15Confirm2": "Última confirmación: esta acción no se puede deshacer. ¿Confirmás el borrado completo?", "v15Auth": "Confirmá tu credencial para restablecer la aplicación.", "v15Error": "No se pudo restablecer la aplicación. No vuelvas a intentar sin comprobar tus registros.", "v15AuthFail": "Credencial incorrecta o datos modificados en otra sesión.", "v15OpenError": "No se pudo abrir la aplicación. Volvé a cargar la página."}, "en": {"v15Home": "Back to home", "v15HomeHint": "Return to the welcome screen without deleting your records.", "v15Reset": "Start from scratch", "v15ResetHint": "Deletes prayers, thanksgivings and access protection on this device.", "v15Returning": "Your records are saved. Your access protection is preserved.", "v15Continue": "Continue", "v15Confirm1": "Your prayers, thanksgivings and security settings in this installation will be permanently deleted. Save a backup first. Continue?", "v15Confirm2": "Final confirmation: this cannot be undone. Confirm complete deletion?", "v15Auth": "Confirm your credential to reset the app.", "v15Error": "The app could not be reset. Check your records before trying again.", "v15AuthFail": "Incorrect credential or records changed in another session.", "v15OpenError": "Could not open the app. Reload the page."}, "pt": {"v15Home": "Voltar ao início", "v15HomeHint": "Volte à tela de boas-vindas sem apagar seus registros.", "v15Reset": "Começar do zero", "v15ResetHint": "Apaga as orações, os agradecimentos e a proteção de acesso neste dispositivo.", "v15Returning": "Seus registros estão salvos. A proteção de acesso será mantida.", "v15Continue": "Continuar", "v15Confirm1": "Suas orações, seus agradecimentos e as configurações de segurança desta instalação serão apagados definitivamente. Salve uma cópia de segurança antes. Deseja continuar?", "v15Confirm2": "Última confirmação: esta ação não pode ser desfeita. Confirma a exclusão completa?", "v15Auth": "Confirme sua credencial para redefinir o aplicativo.", "v15Error": "Não foi possível redefinir o aplicativo. Verifique seus registros antes de tentar novamente.", "v15AuthFail": "Credencial incorreta ou registros alterados em outra sessão.", "v15OpenError": "Não foi possível abrir o aplicativo. Recarregue a página."}, "fr": {"v15Home": "Retour à l’accueil", "v15HomeHint": "Revenez à l’écran d’accueil sans supprimer vos données.", "v15Reset": "Repartir de zéro", "v15ResetHint": "Supprime les prières, les remerciements et la protection d’accès sur cet appareil.", "v15Returning": "Vos données sont enregistrées. Votre protection d’accès est conservée.", "v15Continue": "Continuer", "v15Confirm1": "Vos prières, remerciements et paramètres de sécurité de cette installation seront définitivement supprimés. Enregistrez d’abord une sauvegarde. Continuer ?", "v15Confirm2": "Dernière confirmation : cette action est irréversible. Confirmez-vous la suppression complète ?", "v15Auth": "Confirmez votre identifiant secret pour réinitialiser l’application.", "v15Error": "Impossible de réinitialiser l’application. Vérifiez vos données avant de réessayer.", "v15AuthFail": "Identifiant secret incorrect ou données modifiées dans une autre session.", "v15OpenError": "Impossible d’ouvrir l’application. Rechargez la page."}, "it": {"v15Home": "Torna all’inizio", "v15HomeHint": "Torna alla schermata di benvenuto senza cancellare i tuoi dati.", "v15Reset": "Ricomincia da zero", "v15ResetHint": "Cancella le preghiere, i ringraziamenti e la protezione di accesso su questo dispositivo.", "v15Returning": "I tuoi dati sono salvati. La protezione di accesso viene mantenuta.", "v15Continue": "Continua", "v15Confirm1": "Le preghiere, i ringraziamenti e le impostazioni di sicurezza di questa installazione saranno cancellati definitivamente. Salva prima una copia di sicurezza. Continuare?", "v15Confirm2": "Ultima conferma: questa operazione è irreversibile. Confermi la cancellazione completa?", "v15Auth": "Conferma la tua credenziale per ripristinare l’app.", "v15Error": "Impossibile ripristinare l’app. Controlla i tuoi dati prima di riprovare.", "v15AuthFail": "Credenziale errata o dati modificati in un’altra sessione.", "v15OpenError": "Impossibile aprire l’app. Ricarica la pagina."}, "de": {"v15Home": "Zurück zum Start", "v15HomeHint": "Kehre zum Begrüßungsbildschirm zurück, ohne deine Einträge zu löschen.", "v15Reset": "Neu beginnen", "v15ResetHint": "Löscht Gebete, Danksagungen und Zugangsschutz auf diesem Gerät.", "v15Returning": "Deine Einträge sind gespeichert. Dein Zugangsschutz bleibt erhalten.", "v15Continue": "Weiter", "v15Confirm1": "Deine Gebete, Danksagungen und Sicherheitseinstellungen dieser Installation werden endgültig gelöscht. Erstelle zuerst eine Sicherungskopie. Fortfahren?", "v15Confirm2": "Letzte Bestätigung: Dies kann nicht rückgängig gemacht werden. Alles löschen?", "v15Auth": "Bestätige deine Zugangsdaten, um die App zurückzusetzen.", "v15Error": "Die App konnte nicht zurückgesetzt werden. Prüfe deine Einträge vor einem weiteren Versuch.", "v15AuthFail": "Falsche Zugangsdaten oder Einträge wurden in einer anderen Sitzung geändert.", "v15OpenError": "Die App konnte nicht geöffnet werden. Lade die Seite neu."}};
+for(const l of Object.keys(v15Words))Object.assign(dict[l],v15Words[l]);
+let returning15=false;
+function welcomeLabels15(){
+ $('welcomeStart').textContent=t(returning15?'v15Continue':'welcomeStart');
+ document.querySelector('#welcome [data-i="freeNotice"]').textContent=t(returning15?'v15Returning':'freeNotice');
+}
+const translate15=translate;translate=function(){translate15();welcomeLabels15();};
+// Reopen according to the persisted security mode, never bypass a lock.
+$('welcomeStart').onclick=()=>pilotRun(async()=>{
+ const mode=await MPVaultStore.mode();returning15=false;welcomeLabels15();
+ if(mode==='protected'){pilotBusy=false;pilotLock();pilotBusy=true;return;}
+ if(mode==='new')await MPVaultStore.createFree();
+ const session=await MPVaultStore.openFree();
+ if(session.records.pin)freeLock(session);else enterFree(session);
+},t('v15OpenError'));
+$('v15Home').onclick=()=>{
+ if(!pilotSession||pilotBusy||pilotQuick)return;
+ bkReset();pilotSession.close();pilotSession=null;pilotPin=null;pilotPinFails=0;pilotQuick=false;
+ pilotScrub();returning15=true;welcomeLabels15();pilotView('welcome');pilotStatus('');
+};
+$('v15Reset').onclick=async()=>{
+ if(!pilotSession||pilotBusy||pilotQuick)return;
+ if(!confirm(t('v15Confirm1'))||!confirm(t('v15Confirm2')))return;
+ const session=pilotSession, protectedVault=!session.free, needsPin=!!pilotPin&&session.free;
+ if(protectedVault&&retryWait13()){alert(t('vaultWait13').replace('{s}',retryWait13()));return;}
+ if(needsPin&&Date.now()<freeCooldown){alert(t('freeWait'));return;}
+ let authenticated=false, erased=false, forceLock=false;
+ pilotBusy=true;$('pilotApp').inert=true;
+ try{
+  let credential='';
+  if(protectedVault||needsPin){
+   const result=await rDialog(finish=>{rText('h2',t('v15Auth'));const input=rInput(protectedVault?'sec270_6':'sec270_46',needsPin?'numeric':'text');if(needsPin)input.maxLength=pilotPin.length;rd.append(rButton('v15Reset',()=>finish({value:input.value})),rButton('cancel',()=>finish(false)));});
+   if(!result)return;credential=result.value;
+  }
+  if(protectedVault||needsPin){
+   try{
+    if(protectedVault){const proof=await MPVaultStore.open(credential);proof.close();retryWrite13(0,0);}
+    else if(!await pinMatches(credential,pilotPin))throw Error('Authentication');
+   }catch{
+    if(protectedVault){const n=(retryRead13().until?0:retryRead13().n||0)+1;retryWrite13(n,n>=5?Date.now()+60000:0);forceLock=n>=5;}
+    else{pilotPinFails++;forceLock=pilotPinFails>=5;if(forceLock){freeCooldown=Date.now()+300000;try{localStorage.setItem(preferenceKey('free-pin-until'),String(freeCooldown));}catch{}}}
+    alert(t('v15AuthFail'));return;
+   }
+  }
+  authenticated=true;await session.erase(credential);erased=true;credential='';
+  session.close();pilotSession=null;pilotPin=null;pilotQuick=false;pilotPinFails=0;
+  // Clear only preferences belonging to this beta; preserve language and other applications.
+  for(const k of ['mp-font-size','backup-created-v10','free-pin-until',retryKey13]){pilotMap.delete(k);try{localStorage.removeItem(preferenceKey(k));}catch{}}
+  location.reload();
+ }catch{alert(t('v15Error'));if(erased)location.reload();}
+ finally{pilotBusy=false;$('pilotApp').inert=!pilotSession;pilotLast=Date.now();if(forceLock&&pilotSession){if(pilotSession.free)freeLock(pilotSession);else pilotLock();}}
+};
+// Always hide free-mode actions when entering a protected vault.
+const enter15=pilotEnter;pilotEnter=function(session){enter15(session);$('freeSecurity').hidden=!session.free;document.querySelector('#pilotApp [data-i=sec270_50]').hidden=!!session.free;$('pilotLock').hidden=!!session.free;};
 translate();
