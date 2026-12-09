@@ -703,7 +703,7 @@ function translate(){lang=language();document.documentElement.lang=lang;const li
 function show(next){page=next;document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==next));window.scrollTo(0,0)}
 function startEditor(id=null){editing=id;const entry=entries.find(x=>x.id===id);original=entry?.text||'';$('body').value=original;show('editor');$('body').focus()}
 function list(which){filter=which;renderList();show('listing')}
-function renderList(){const target=$('items');target.replaceChildren();$('listTitle').textContent=filter==='answered'?t('answered'):t('my');const filtered=entries.filter(x=>filter!=='answered'||x.answered).sort((a,b)=>b.created-a.created);if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=t('empty');target.append(p);return}for(const e of filtered){const b=document.createElement('button');b.className='card entry';const date=document.createElement('div');date.className='muted';date.textContent=new Date(e.created).toLocaleDateString(lang);const status=document.createElement('span');status.className='pill';status.textContent=e.answered?t('done'):t('pending');const p=document.createElement('p');p.textContent=e.text;const heading=document.createElement('strong');heading.textContent=prayerLabel13(e);b.append(heading,date,status,p);b.onclick=()=>{selected=e.id;renderDetail();show('detail')};target.append(b)}}
+function renderList(){const target=$('items');target.replaceChildren();$('listTitle').textContent=filter==='answered'?t('answered'):t('my');const filtered=entries.filter(x=>filter!=='answered'||x.answered).sort((a,b)=>b.created-a.created);if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=t('empty');target.append(p);return}for(const e of filtered){const b=document.createElement('button');b.className='card entry';const status=document.createElement('span');status.className='pill';status.textContent=e.answered?t('done'):t('pending');const p=document.createElement('p');p.textContent=e.text;const heading=document.createElement('strong');heading.textContent=prayerDate14(e);b.append(heading,status,p);b.onclick=()=>{selected=e.id;renderDetail();show('detail')};target.append(b)}}
 
 function verTodasLasPlegarias() {
   const contenedor = document.getElementById('items');
@@ -718,7 +718,7 @@ function verTodasLasPlegarias() {
     tarjeta.className = 'card';
 
     const titulo = document.createElement('h3');
-    titulo.textContent = prayerLabel13(plegaria) + ' · ' + new Date(plegaria.created).toLocaleDateString(lang);
+    titulo.textContent = prayerDate14(plegaria);
 
     const texto = document.createElement('p');
     texto.textContent = plegaria.text || '';
@@ -733,7 +733,7 @@ function verTodasLasPlegarias() {
 
 document.getElementById('verTodas').addEventListener('click', verTodasLasPlegarias);
 
-function renderDetail(){const e=entries.find(x=>x.id===selected);if(!e)return list('all');$('detailDate').textContent=new Date(e.created).toLocaleDateString(lang);$('detailStatus').textContent=e.answered?t('done'):t('pending');$('detailText').textContent=e.text;$('toggle').textContent=e.answered?t('unmark'):t('mark');$('detailThanks').classList.toggle('hidden',!e.thanks);$('thanksText').textContent=e.thanks||'';$('thanksForm').classList.toggle('hidden',!e.answered);$('thanksInput').value=e.thanks||''}
+function renderDetail(){const e=entries.find(x=>x.id===selected);if(!e)return list('all');$('detailDate').textContent=prayerDate14(e);$('detailStatus').textContent=e.answered?t('done'):t('pending');$('detailText').textContent=e.text;$('toggle').textContent=e.answered?t('unmark'):t('mark');$('detailThanks').classList.toggle('hidden',!e.thanks);$('thanksText').textContent=e.thanks||'';$('thanksForm').classList.toggle('hidden',!e.answered);$('thanksInput').value=e.thanks||''}
 function back(){if(page==='editor'&&$('body').value!==original&&!confirm(t('unsaved')))return;show('home')}
 $('new').onclick=()=>startEditor();
 $('all').onclick=()=>list('all'); $('answered').onclick=()=>list('answered');
@@ -1279,7 +1279,8 @@ const update12=releaseShareUpdate;releaseShareUpdate=function(){update12();wa12.
 translate();
 
 // V13: stable numeric record reference, localized sharing and vault retry delay.
-function prayerLabel13(e){if(e.name||e.title)return e.name||e.title;let n=2166136261;for(const c of e.id)n=Math.imul(n^c.charCodeAt(0),16777619);return t('prayer')+' '+String(n>>>0).padStart(10,'0');}
+// V14: display the original creation date; keep record IDs unchanged.
+function prayerDate14(e){return new Date(e.created).toLocaleDateString(lang,{year:'numeric',month:'2-digit',day:'2-digit'});}
 const words13={es:['Mi petición a Dios ha sido atendida.','Demasiados intentos. Esperá {s} segundos o recuperá tu contraseña.','Contraseña incorrecta o bóveda no disponible. Intentos restantes: {n}.','Elegí el archivo de tu copia guardada. Luego escribí su contraseña.'],en:['God has answered my prayer.','Too many attempts. Wait {s} seconds or recover your password.','Incorrect password or vault unavailable. Attempts remaining: {n}.','Choose your saved backup file, then enter its password.'],pt:['Meu pedido a Deus foi atendido.','Muitas tentativas. Aguarde {s} segundos ou recupere sua senha.','Senha incorreta ou cofre indisponível. Tentativas restantes: {n}.','Escolha o arquivo da cópia salva e digite a senha.'],fr:['Ma prière à Dieu a été exaucée.','Trop de tentatives. Attendez {s} secondes ou récupérez votre mot de passe.','Mot de passe incorrect ou coffre indisponible. Tentatives restantes : {n}.','Choisissez votre fichier de sauvegarde puis saisissez son mot de passe.'],it:['La mia preghiera a Dio è stata esaudita.','Troppi tentativi. Attendi {s} secondi o recupera la password.','Password errata o cassaforte non disponibile. Tentativi rimasti: {n}.','Scegli il file della copia salvata e inserisci la password.'],de:['Mein Gebet zu Gott wurde erhört.','Zu viele Versuche. Warte {s} Sekunden oder stelle dein Passwort wieder her.','Falsches Passwort oder Tresor nicht verfügbar. Verbleibende Versuche: {n}.','Wähle deine Sicherungsdatei und gib ihr Passwort ein.']};
 for(const l of Object.keys(words13))['answeredShare13','vaultWait13','vaultFail13','backupGuide13'].forEach((k,i)=>dict[l][k]=words13[l][i]);
 const retryKey13='vault-retries-v13';
