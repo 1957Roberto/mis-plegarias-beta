@@ -42,6 +42,7 @@ if (location.origin === 'https://1957roberto.github.io' && !location.pathname.st
     for(const list of [r.prayers,r.gratitudes]) {
       if (!list.every(x=>x && typeof x.id==='string' && typeof x.text==='string') || new Set(list.map(x=>x.id)).size!==list.length) throw Error('Registros inválidos o duplicados');
     }
+    for(const x of r.prayers) photos17(x.photos);
     return r;
   }
   function validateEnvelope(e) {
@@ -718,9 +719,9 @@ const taglineLines={
 };
 function translate(){lang=language();document.documentElement.lang=lang;const lines=taglineLines[lang]||taglineLines.es;$('taglineFirst').textContent=lines[0];$('taglineSecond').textContent=lines[1];document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=t(el.dataset.placeholder));$('language').value=preference;document.title=t('name');if(page==='listing')renderList();if(page==='detail')renderDetail()}
 function show(next){page=next;document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==next));window.scrollTo(0,0)}
-function startEditor(id=null){editing=id;const entry=entries.find(x=>x.id===id);original=entry?.text||'';$('body').value=original;originalCat16=entry?catId16(entry):'';catSelect16($('catEditor16'),false,originalCat16);show('editor');$('body').focus()}
+function startEditor(id=null){editing=id;const entry=entries.find(x=>x.id===id);original=entry?.text||'';$('body').value=original;photoDraft17=photos17(entry?.photos);photoOriginal17=JSON.stringify(photoDraft17);photoEpoch17++;photoPending17=false;$('photoInput17').value='';photoRender17();originalCat16=entry?catId16(entry):'';catSelect16($('catEditor16'),false,originalCat16);show('editor');$('body').focus()}
 function list(which){filter=which;renderList();show('listing')}
-function renderList(){const target=$('items');target.replaceChildren();$('listTitle').textContent=filter==='answered'?t('answered'):t('my');catListControls16();const filtered=entries.filter(x=>(filter!=='answered'||x.answered)&&catMatches16(x)).sort((a,b)=>b.created-a.created);if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=t('empty');target.append(p);return}for(const e of filtered){const b=document.createElement('button');b.className='card entry';const status=document.createElement('span');status.className='pill';status.textContent=e.answered?t('done'):t('pending');const p=document.createElement('p');p.textContent=e.text;const heading=document.createElement('strong');heading.textContent=prayerDate14(e);b.append(heading,status);const category=categories16.find(c=>c.id===catId16(e));if(category){const label=document.createElement('div');label.className='muted';label.textContent=catName16(category);b.append(label);}b.append(p);b.onclick=()=>{selected=e.id;renderDetail();show('detail')};target.append(b)}}
+function renderList(){const target=$('items');target.replaceChildren();$('listTitle').textContent=filter==='answered'?t('answered'):t('my');catListControls16();const filtered=entries.filter(x=>(filter!=='answered'||x.answered)&&catMatches16(x)).sort((a,b)=>b.created-a.created);if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=t('empty');target.append(p);return}for(const e of filtered){const b=document.createElement('button');b.className='card entry';const status=document.createElement('span');status.className='pill';status.textContent=e.answered?t('done'):t('pending');const p=document.createElement('p');p.textContent=e.text;const heading=document.createElement('strong');heading.textContent=prayerDate14(e);b.append(heading,status);const category=categories16.find(c=>c.id===catId16(e));if(category){const label=document.createElement('div');label.className='muted';label.textContent=catName16(category);b.append(label);}b.append(p);const photo=photos17(e.photos)[0];if(photo){const im=photoImage17(photo);im.className='photoThumb17';b.append(im);}b.onclick=()=>{selected=e.id;renderDetail();show('detail')};target.append(b)}}
 
 function verTodasLasPlegarias() {
   const contenedor = document.getElementById('items');
@@ -741,7 +742,7 @@ function verTodasLasPlegarias() {
     texto.textContent = plegaria.text || '';
     texto.style.whiteSpace = 'pre-wrap';
 
-    tarjeta.append(titulo);const category=categories16.find(c=>c.id===catId16(plegaria));if(category){const label=document.createElement('p');label.className='muted';label.textContent=catName16(category);tarjeta.append(label);}tarjeta.append(texto);
+    tarjeta.append(titulo);const category=categories16.find(c=>c.id===catId16(plegaria));if(category){const label=document.createElement('p');label.className='muted';label.textContent=catName16(category);tarjeta.append(label);}tarjeta.append(texto);photoDisplay17(tarjeta,plegaria.photos);
     contenedor.appendChild(tarjeta);
   });
 
@@ -750,8 +751,8 @@ function verTodasLasPlegarias() {
 
 document.getElementById('verTodas').addEventListener('click', verTodasLasPlegarias);
 
-function renderDetail(){const e=entries.find(x=>x.id===selected);if(!e)return list('all');$('detailDate').textContent=prayerDate14(e);$('catDetail16').textContent=categories16.find(c=>c.id===catId16(e))?catName16(categories16.find(c=>c.id===catId16(e))):t('catNone16');$('detailStatus').textContent=e.answered?t('done'):t('pending');$('detailText').textContent=e.text;$('toggle').textContent=e.answered?t('unmark'):t('mark');$('detailThanks').classList.toggle('hidden',!e.thanks);$('thanksText').textContent=e.thanks||'';$('thanksForm').classList.toggle('hidden',!e.answered);$('thanksInput').value=e.thanks||''}
-function back(){if(page==='editor'&&($('body').value!==original||$('catEditor16').value!==originalCat16)&&!confirm(t('unsaved')))return;show('home')}
+function renderDetail(){const e=entries.find(x=>x.id===selected);if(!e)return list('all');$('detailDate').textContent=prayerDate14(e);$('catDetail16').textContent=categories16.find(c=>c.id===catId16(e))?catName16(categories16.find(c=>c.id===catId16(e))):t('catNone16');$('detailStatus').textContent=e.answered?t('done'):t('pending');$('detailText').textContent=e.text;$('photoDetail17').replaceChildren();photoDisplay17($('photoDetail17'),e.photos);$('toggle').textContent=e.answered?t('unmark'):t('mark');$('detailThanks').classList.toggle('hidden',!e.thanks);$('thanksText').textContent=e.thanks||'';$('thanksForm').classList.toggle('hidden',!e.answered);$('thanksInput').value=e.thanks||''}
+function back(){if(page==='editor'&&($('body').value!==original||$('catEditor16').value!==originalCat16||JSON.stringify(photoDraft17)!==photoOriginal17||photoPending17)&&!confirm(t('unsaved')))return;show('home')}
 $('new').onclick=()=>startEditor();
 $('all').onclick=()=>{categoryFilter16='';list('all');}; $('answered').onclick=()=>{categoryFilter16='';list('answered');};
 $('settings').onclick=()=>show('preferences');
@@ -759,12 +760,12 @@ document.querySelectorAll('[data-back]').forEach(x=>x.onclick=back);
 $('language').onchange=e=>{preference=e.target.value;pilotPrefs.setItem('mp-language',preference);translate()};
 $('save').onclick=async()=>{
   if(!pilotSession||pilotBusy)return;
-  const text=$('body').value.trim();if(!text)return;
+  const text=$('body').value.trim();if(!text||photoPending17)return;
   const next=structuredClone(entries);
   const categoryId=$('catEditor16').value;
-  if(editing){const e=next.find(x=>x.id===editing);if(!e)return;e.text=text;e.categoryId=categoryId;}
-  else next.push({id:crypto.randomUUID(),text,created:Date.now(),answered:false,thanks:'',categoryId});
-  try{await pilotCommit(next,gratitudes);editing=null;categoryFilter16='';list('all');}catch{alert(t('storageError'));}
+  if(editing){const e=next.find(x=>x.id===editing);if(!e)return;e.text=text;e.categoryId=categoryId;e.photos=photos17(photoDraft17);}
+  else next.push({id:crypto.randomUUID(),text,created:Date.now(),answered:false,thanks:'',categoryId,photos:photos17(photoDraft17)});
+  try{if(photoDraft17.length && new TextEncoder().encode(JSON.stringify({prayers:next,gratitudes,categories:categories16})).length>15*1024*1024){alert(t('photoSpace17'));return;}await pilotCommit(next,gratitudes);photoClear17();editing=null;categoryFilter16='';list('all');}catch{alert(t('storageError'));}
 };
 $('backList').onclick=()=>list(filter);$('edit').onclick=()=>startEditor(selected);
 $('toggle').onclick=async()=>{
@@ -1124,7 +1125,7 @@ const MPBackup=(()=>{
   if(!r.prayers.every(x=>x&&id(x.id)&&str(x.text)&&time(x.created)&&typeof x.answered==='boolean'&&(x.thanks===undefined||str(x.thanks)))||!r.gratitudes.every(x=>x&&id(x.id)&&str(x.title)&&str(x.text)&&date(x.date)&&(x.created===undefined||time(x.created))))throw Error('Invalid records');
   for(const a of [r.prayers,r.gratitudes])if(new Set(a.map(x=>x.id)).size!==a.length)throw Error('Duplicate IDs');
   const cats=catNormalize16(r.categories,false);const ids=new Set(cats.map(c=>c.id));
-  return {categories:cats,prayers:r.prayers.map(x=>({id:x.id,text:x.text,created:x.created,answered:x.answered,thanks:x.thanks??'',categoryId:ids.has(x.categoryId)?x.categoryId:''})),gratitudes:r.gratitudes.map(x=>({id:x.id,title:x.title,text:x.text,date:x.date,...(x.created===undefined?{}:{created:x.created})}))};
+  return {categories:cats,prayers:r.prayers.map(x=>({id:x.id,text:x.text,created:x.created,answered:x.answered,thanks:x.thanks??'',categoryId:ids.has(x.categoryId)?x.categoryId:'',...(x.photos===undefined?{}:{photos:photos17(x.photos)})})),gratitudes:r.gratitudes.map(x=>({id:x.id,title:x.title,text:x.text,date:x.date,...(x.created===undefined?{}:{created:x.created})}))};
  }
  async function create(r,p){const clean=valid(r);const {envelope}=await MPVault.create(clean,p);const result={format:F,version:1,envelope};if(JSON.stringify(await read(result,p))!==JSON.stringify(clean))throw Error('Verification');if(JSON.stringify(result).length>LIMIT)throw Error('File too large');return result;}
  async function read(b,p){if(!b||b.format!==F||b.version!==1||!b.envelope||typeof b.envelope.records?.data!=='string'||b.envelope.records.data.length>LIMIT)throw Error('Invalid backup');const h=await MPVault.unlock(b.envelope,p);try{return valid(h.records);}finally{h.close();}}
@@ -1421,4 +1422,37 @@ async function welcomeBoot163(){
   $('welcomeStart').disabled=false;
  }catch{pilotStatus(t('sec270_78'));}
 }
-welcomeBoot163();
+// V17: optional local JPEG attachments; no network or original metadata.
+const photoWords17={
+ es:['Fotografías (opcional)','Añadir fotografía','Quitar fotografía','Ampliar fotografía','Reducir fotografía','Hasta 3 fotos por plegaria. Se comprimen automáticamente a un máximo de 100 KB cada una.','Preparando fotografía…','No se pudo abrir o comprimir la fotografía. Probá otra imagen.','Máximo 3 fotografías por plegaria.','El espacio para guardar y respaldar las fotos es limitado. Quitá alguna fotografía.','Fotografía adjunta'],
+ en:['Photos (optional)','Add photo','Remove photo','Enlarge photo','Reduce photo','Up to 3 photos per prayer. Automatically compressed to at most 100 KB each.','Preparing photo…','Could not open or compress the photo. Try another image.','Maximum 3 photos per prayer.','Space for saving and backing up photos is limited. Remove a photo.','Attached photo'],
+ pt:['Fotos (opcional)','Adicionar foto','Remover foto','Ampliar foto','Reduzir foto','Até 3 fotos por oração. Compressão automática a no máximo 100 KB por foto.','Preparando foto…','Não foi possível abrir ou comprimir a foto. Tente outra imagem.','Máximo de 3 fotos por oração.','O espaço para guardar e fazer backup das fotos é limitado. Remova uma foto.','Foto anexada'],
+ fr:['Photos (facultatif)','Ajouter une photo','Retirer la photo','Agrandir la photo','Réduire la photo','Jusqu’à 3 photos par prière. Compression automatique à 100 Ko maximum par photo.','Préparation de la photo…','Impossible d’ouvrir ou de compresser la photo. Essayez une autre image.','Maximum 3 photos par prière.','L’espace de stockage et de sauvegarde des photos est limité. Retirez une photo.','Photo jointe'],
+ it:['Foto (facoltativo)','Aggiungi foto','Rimuovi foto','Ingrandisci foto','Riduci foto','Fino a 3 foto per preghiera. Compressione automatica a massimo 100 KB per foto.','Preparazione foto…','Impossibile aprire o comprimere la foto. Prova un’altra immagine.','Massimo 3 foto per preghiera.','Lo spazio per salvare le foto e il backup è limitato. Rimuovi una foto.','Foto allegata'],
+ de:['Fotos (optional)','Foto hinzufügen','Foto entfernen','Foto vergrößern','Foto verkleinern','Bis zu 3 Fotos pro Gebet. Automatische Komprimierung auf höchstens 100 KB pro Foto.','Foto wird vorbereitet…','Foto konnte nicht geöffnet oder komprimiert werden. Versuche ein anderes Bild.','Höchstens 3 Fotos pro Gebet.','Der Speicherplatz für Fotos und Sicherungen ist begrenzt. Entferne ein Foto.','Angehängtes Foto']};
+const photoKeys17=['photoTitle17','photoAdd17','photoRemove17','photoZoom17','photoShrink17','photoHint17','photoBusy17','photoError17','photoMax17','photoSpace17','photoAlt17'];
+for(const [l,w] of Object.entries(photoWords17))photoKeys17.forEach((k,i)=>dict[l][k]=w[i]);
+function photos17(value){
+ if(value===undefined)return [];
+ if(!Array.isArray(value)||value.length>3)throw Error('Invalid photos');
+ return value.map(v=>{if(typeof v!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v))throw Error('Invalid photo');const b=v.slice(23);if(b.length>133336||b.length%4!==0)throw Error('Photo too large');const size=b.length/4*3-(b.endsWith('==')?2:b.endsWith('=')?1:0);if(size>100000||!b.startsWith('/9j/'))throw Error('Invalid JPEG');return v;});
+}
+let photoDraft17=[],photoOriginal17='[]',photoEpoch17=0,photoPending17=false;
+function photoImage17(src){const img=document.createElement('img');img.src=src;img.alt=t('photoAlt17');img.loading='lazy';return img;}
+function photoDisplay17(target,photos){for(const src of photos17(photos)){const b=document.createElement('button');b.type='button';b.className='btn photoView17';b.setAttribute('aria-label',t('photoZoom17'));b.setAttribute('aria-expanded','false');b.append(photoImage17(src));b.onclick=()=>{const open=b.classList.toggle('expanded17');b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',t(open?'photoShrink17':'photoZoom17'));};target.append(b);}}
+function photoRender17(){const root=$('photoDraft17');root.replaceChildren();for(const [i,src] of photoDraft17.entries()){const wrap=document.createElement('div');wrap.className='photoEdit17';photoDisplay17(wrap,[src]);const b=rButton('photoRemove17',()=>{if(photoPending17||!pilotSession||pilotQuick)return;photoDraft17.splice(i,1);photoRender17();});b.classList.add('danger');wrap.append(b);root.append(wrap);} $('photoAdd17').disabled=photoPending17||photoDraft17.length>=3;$('save').disabled=photoPending17;$('photoStatus17').textContent=photoPending17?t('photoBusy17'):'';}
+function photoClear17(){photoEpoch17++;photoDraft17=[];photoOriginal17='[]';photoPending17=false;$('photoInput17').value='';$('photoDetail17').replaceChildren();photoRender17();}
+async function compressPhoto17(file){
+ if(!file||file.size>30*1024*1024||!file.type.startsWith('image/'))throw Error('Invalid image');
+ const url=URL.createObjectURL(file);const im=new Image();
+ try{await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject;im.src=url;});if(!im.naturalWidth||!im.naturalHeight||im.naturalWidth*im.naturalHeight>80000000)throw Error('Invalid dimensions');
+ const c=document.createElement('canvas');let scale=Math.min(1,800/Math.max(im.naturalWidth,im.naturalHeight));
+ for(let i=0;i<8;i++){c.width=Math.max(1,Math.round(im.naturalWidth*scale));c.height=Math.max(1,Math.round(im.naturalHeight*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);for(const q of [.82,.68,.54,.4]){const out=c.toDataURL('image/jpeg',q);try{return photos17([out])[0];}catch{}}scale*=.75;}throw Error('Compression');
+ }finally{URL.revokeObjectURL(url);}
+}
+$('photoAdd17').onclick=()=>{if(pilotSession&&!pilotQuick&&!photoPending17&&photoDraft17.length<3)$('photoInput17').click();};
+$('photoInput17').onchange=async()=>{const f=$('photoInput17').files[0];$('photoInput17').value='';if(!f||!pilotSession||pilotQuick||page!=='editor'||photoPending17)return;if(photoDraft17.length>=3){alert(t('photoMax17'));return;}const token=photoEpoch17;photoPending17=true;photoRender17();try{const photo=await compressPhoto17(f);if(token===photoEpoch17&&pilotSession&&!pilotQuick&&page==='editor')photoDraft17.push(photo);}catch{if(token===photoEpoch17&&page==='editor')alert(t('photoError17'));}finally{if(token===photoEpoch17){photoPending17=false;photoRender17();}}};
+const photoScrub17=pilotScrub;pilotScrub=function(){photoClear17();photoScrub17();};
+const photoShow17=show;show=function(next){if(page==='editor'&&next!=='editor')photoClear17();photoShow17(next);};
+const photoTranslate17=translate;translate=function(){photoTranslate17();photoRender17();};
+translate();welcomeBoot163();
