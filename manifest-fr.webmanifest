@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Mes Prières — Pasteurs (BETA)",
-  "short_name": "Prières Pasteurs",
-  "description": "Un espace d’intercession pastorale",
+  "name": "Mes prières (BETA)",
+  "short_name": "Mes prières",
+  "description": "Espace personnel de prière. Version bêta.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

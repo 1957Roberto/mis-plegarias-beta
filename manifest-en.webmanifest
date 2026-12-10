@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "My Prayers — Pastors (BETA)",
-  "short_name": "Prayers Pastors",
-  "description": "A space for pastoral intercession",
+  "name": "My prayers (BETA)",
+  "short_name": "My prayers",
+  "description": "Personal prayer space. Beta version.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

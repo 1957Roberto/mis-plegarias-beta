@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Mis plegarias — Pastores (BETA)",
-  "short_name": "MIS PLEGARIAS PASTORES",
-  "description": "Un espacio de intercesión pastoral",
+  "name": "Mis plegarias (BETA)",
+  "short_name": "Plegarias BETA",
+  "description": "Espacio personal de oración. Versión de evaluación.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
