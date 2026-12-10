@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Minhas orações (BETA)",
-  "short_name": "Minhas orações",
-  "description": "Espaço pessoal de oração. Versão beta.",
+  "name": "Minhas Orações — Pastores (BETA)",
+  "short_name": "Orações Pastores",
+  "description": "Um espaço de intercessão pastoral",
   "lang": "pt",
   "start_url": "./",
   "scope": "./",

@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Meine Gebete (BETA)",
-  "short_name": "Meine Gebete",
-  "description": "Persönlicher Gebetsraum. Betaversion.",
+  "name": "Meine Gebete — Pastoren (BETA)",
+  "short_name": "Gebete Pastoren",
+  "description": "Ein Raum für seelsorgerische Fürbitte",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

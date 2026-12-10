@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Le mie preghiere (BETA)",
-  "short_name": "Le mie preghiere",
-  "description": "Spazio personale di preghiera. Versione beta.",
+  "name": "Le Mie Preghiere — Pastori (BETA)",
+  "short_name": "Preghiere Pastori",
+  "description": "Uno spazio di intercessione pastorale",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
