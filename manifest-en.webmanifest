@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "MY PRAYERS — personal",
-  "short_name": "Personal",
+  "name": "Mis Plegarias",
+  "short_name": "Mis Plegarias",
   "description": "Personal prayer space. Beta version.",
   "lang": "en",
   "start_url": "./",

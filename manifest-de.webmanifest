@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "MEINE GEBETE — persönlich",
-  "short_name": "Persönlich",
+  "name": "Mis Plegarias",
+  "short_name": "Mis Plegarias",
   "description": "Persönlicher Gebetsraum. Betaversion.",
   "lang": "de",
   "start_url": "./",

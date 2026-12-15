@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "MIS PLEGARIAS — personal",
-  "short_name": "Personal",
+  "name": "Mis Plegarias",
+  "short_name": "Mis Plegarias",
   "description": "Espacio personal de oración. Versión de evaluación.",
   "lang": "es",
   "start_url": "./",
