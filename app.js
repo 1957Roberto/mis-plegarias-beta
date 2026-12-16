@@ -1715,7 +1715,7 @@ const regionDefault27={es:'ar',en:'us',pt:'br',fr:'fr',it:'it',de:'de'};
 const regionCountries27=['ar','us','br','fr','it','de'];
 const regionLanguages27={es:'Español',en:'English',pt:'Português',fr:'Français',it:'Italiano',de:'Deutsch'};
 const regionKey27='legal-region-2027';
-const regionRoot27=document.createElement('section');regionRoot27.id='regionalLegal27';regionRoot27.className='card';regionRoot27.style.marginTop='14px';
+const regionRoot27=document.createElement('div');regionRoot27.id='regionalLegal27';regionRoot27.className='card';regionRoot27.style.marginTop='14px';
 $('institutionalLegal').insertBefore(regionRoot27,$('institutionalLegal').querySelector('details'));
 function regionNode27(tag,text,parent){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(parent)parent.append(el);return el;}
 function regionChoice27(){const v=pilotPrefs.getItem(regionKey27)||'auto';return ['auto','other',...regionCountries27].includes(v)?v:'auto';}
@@ -1796,14 +1796,65 @@ async function callsBadgeEnable30(){
  callsBadgeWrite30(callsBadgeStateLocal30.pending,true);alert(w()[1]);}catch{alert(w()[2]);}
 }
 
+const callsAssistantWords31={es:['Llamados a la oración','Idioma','Teléfono','Horario elegido','¡Es hora de orar!','Horario programado','Instrucción preparada','Copiar instrucción','Copiada.','Abrí {a} y pegá la instrucción (si admite texto), o decila. Confirmá en Reloj que la alarma esté creada y se repita diariamente.','Este laboratorio no crea alarmas directamente ni verifica su activación.','Creá una alarma diaria a las {t} con el nombre «{p}».'],en:['Calls to prayer','Language','Phone','Selected time','It’s time to pray!','Scheduled time','Prepared instruction','Copy instruction','Copied.','Open {a} and paste the instruction (if text input is supported), or say it. Check Clock to confirm the alarm exists and repeats daily.','This test does not create alarms directly or verify activation.','Set a daily alarm for {t} called “{p}”.'],pt:['Chamados à oração','Idioma','Telefone','Horário escolhido','É hora de orar!','Horário programado','Instrução preparada','Copiar instrução','Copiada.','Abra {a} e cole a instrução (se aceitar texto), ou fale. Confira no Relógio se o alarme foi criado e se repete diariamente.','Este teste não cria alarmes diretamente nem verifica a ativação.','Crie um alarme diário às {t} com o nome «{p}».'],fr:['Appels à la prière','Langue','Téléphone','Heure choisie','Il est temps de prier !','Heure programmée','Instruction préparée','Copier l’instruction','Copiée.','Ouvrez {a} et collez l’instruction (si le texte est accepté), ou dictez-la. Vérifiez dans Horloge que l’alarme existe et se répète chaque jour.','Ce test ne crée pas directement les alarmes et ne vérifie pas leur activation.','Crée une alarme quotidienne à {t} nommée « {p} ».'],it:['Inviti alla preghiera','Lingua','Telefono','Orario scelto','È ora di pregare!','Orario programmato','Istruzione preparata','Copia istruzione','Copiata.','Apri {a} e incolla l’istruzione (se accetta testo), oppure pronunciala. Verifica in Orologio che la sveglia esista e si ripeta ogni giorno.','Questo test non crea direttamente sveglie né verifica l’attivazione.','Imposta una sveglia quotidiana alle {t} chiamata «{p}».'],de:['Aufrufe zum Gebet','Sprache','Telefon','Gewählte Uhrzeit','Es ist Zeit zu beten!','Geplante Uhrzeit','Vorbereiteter Befehl','Befehl kopieren','Kopiert.','Öffne {a} und füge den Befehl ein (falls Texteingabe möglich ist), oder sprich ihn. Prüfe in der Uhr-App, ob der Wecker täglich wiederholt wird.','Dieser Test erstellt keine Wecker direkt und überprüft die Aktivierung nicht.','Stelle einen täglichen Wecker um {t} mit dem Namen „{p}“.']};
+const callsAssistantExtra31={
+es:['Horarios diarios','Añadir otro horario','Quitar horario','Copiar todas las instrucciones','Probá el texto completo en {a}. Si solo crea una alarma o no acepta varias, usá las instrucciones individuales. Confirmá en Reloj cada horario, su repetición diaria y el nombre.','Instrucciones individuales (alternativa)','Completá los horarios y evitá repetirlos.','No se pudo copiar. Seleccioná y copiá el texto manualmente.'],
+en:['Daily times','Add another time','Remove time','Copy all instructions','Try the full text in {a}. If only one alarm is created or multiple alarms are not supported, use the individual instructions. Check every time, daily repeat and label in Clock.','Individual instructions (alternative)','Complete the times and avoid duplicates.','Could not copy. Select and copy the text manually.'],
+pt:['Horários diários','Adicionar outro horário','Remover horário','Copiar todas as instruções','Teste o texto completo no {a}. Se criar apenas um alarme ou não aceitar vários, use as instruções individuais. Confira cada horário, a repetição diária e o nome no Relógio.','Instruções individuais (alternativa)','Preencha os horários e evite duplicatas.','Não foi possível copiar. Selecione e copie o texto manualmente.'],
+fr:['Heures quotidiennes','Ajouter une heure','Supprimer cette heure','Copier toutes les instructions','Essayez le texte complet dans {a}. Si une seule alarme est créée ou si plusieurs alarmes ne sont pas acceptées, utilisez les instructions individuelles. Vérifiez chaque heure, la répétition quotidienne et le nom dans Horloge.','Instructions individuelles (alternative)','Renseignez les heures sans doublons.','Copie impossible. Sélectionnez et copiez le texte manuellement.'],
+it:['Orari quotidiani','Aggiungi un orario','Rimuovi orario','Copia tutte le istruzioni','Prova il testo completo in {a}. Se viene creata una sola sveglia o non ne accetta più di una, usa le istruzioni individuali. Verifica ogni orario, la ripetizione quotidiana e il nome in Orologio.','Istruzioni individuali (alternativa)','Completa gli orari ed evita duplicati.','Impossibile copiare. Seleziona e copia il testo manualmente.'],
+de:['Tägliche Uhrzeiten','Weitere Uhrzeit hinzufügen','Uhrzeit entfernen','Alle Befehle kopieren','Teste den gesamten Text in {a}. Wenn nur ein Wecker erstellt wird oder mehrere nicht unterstützt werden, nutze die einzelnen Befehle. Prüfe jede Uhrzeit, die tägliche Wiederholung und den Namen in der Uhr-App.','Einzelne Befehle (Alternative)','Fülle die Uhrzeiten aus und vermeide Duplikate.','Kopieren nicht möglich. Wähle den Text aus und kopiere ihn manuell.']};
+
+const callsAssistantSetup31={
+ es:['Programar avisos en el teléfono','Guardá y activá los horarios antes de copiarlos.','Configuración manual (alternativa)','Si ya creaste alarmas, revisá las existentes en Reloj para evitar duplicados.'],
+ en:['Set up alerts on your phone','Save and activate the times before copying them.','Manual setup (alternative)','If you already created alarms, check existing alarms in Clock to avoid duplicates.'],
+ pt:['Programar avisos no celular','Salve e ative os horários antes de copiá-los.','Configuração manual (alternativa)','Se você já criou alarmes, confira os existentes no Relógio para evitar duplicatas.'],
+ fr:['Programmer les alertes sur le téléphone','Enregistrez et activez les horaires avant de les copier.','Configuration manuelle (alternative)','Si vous avez déjà créé des alarmes, vérifiez celles de l’Horloge pour éviter les doublons.'],
+ it:['Programmare gli avvisi sul telefono','Salva e attiva gli orari prima di copiarli.','Configurazione manuale (alternativa)','Se hai già creato sveglie, controlla quelle esistenti in Orologio per evitare duplicati.'],
+ de:['Hinweise auf dem Telefon einrichten','Speichere und aktiviere die Uhrzeiten vor dem Kopieren.','Manuelle Einrichtung (Alternative)','Wenn du bereits Wecker erstellt hast, prüfe sie in der Uhr-App, um Duplikate zu vermeiden.']
+};
+let callsAssistantPlatform31=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':'android';
+function callsAssistantCommands31(times,language){const a=callsAssistantWords31[language]||callsAssistantWords31.es;return [...new Set(times)].sort().map(t=>a[11].replace('{t}',t).replace('{p}',a[4]));}
+function callsAssistantDraw31(guide,w){
+ const a=callsAssistantWords31[lang]||callsAssistantWords31.es,b=callsAssistantExtra31[lang]||callsAssistantExtra31.es,c=callsAssistantSetup31[lang]||callsAssistantSetup31.es;
+ const panel=callsNode29('div',undefined,guide);panel.style.cssText='display:grid;gap:9px;padding:8px 0';
+ const label=callsNode29('label',a[2],panel);label.htmlFor='callsAssistantPlatform31';
+ const select=callsNode29('select',undefined,panel);select.id=label.htmlFor;
+ for(const [v,t] of [['ios','iPhone · Siri'],['android','Android · Gemini']]){const o=callsNode29('option',t,select);o.value=v;}
+ select.value=callsAssistantPlatform31;
+ const phrase=callsNode29('strong',a[4],panel);phrase.style.cssText='font-size:1.25em;display:block';
+ const schedule=callsNode29('p','',panel);
+ const title=callsNode29('label',a[6],panel);title.htmlFor='callsAssistantCommand31';
+ const field=callsNode29('textarea',undefined,panel);field.id=title.htmlFor;field.readOnly=true;field.rows=5;field.style.cssText='width:100%;box-sizing:border-box;font:inherit';
+ const result=callsNode29('p','',panel);result.setAttribute('role','status');
+ const instructions=callsNode29('p','',panel);
+ const individual=callsNode29('details',undefined,panel);callsNode29('summary',b[5],individual);const list=callsNode29('div',undefined,individual);
+ const eligible=()=>callsSaved29.active&&callsValid29(callsDraft29)&&[...callsDraft29].sort().join('|')===callsSaved29.times.join('|');
+ async function copy31(value){if(!eligible()){result.textContent=c[1];return;}try{await navigator.clipboard.writeText(value);result.textContent=a[8];}catch{field.value=value;field.focus();field.select();result.textContent=b[7];}}
+ const all=callsButton29(b[3],panel,()=>copy31(callsAssistantCommands31(callsSaved29.times,lang).join('\n')));all.classList.add('primary');panel.insertBefore(all,result);
+ callsNode29('p',c[3],panel).className='note';
+ const manual=callsNode29('details',undefined,guide);callsNode29('summary',c[2],manual);for(const i of [11,12,13])callsNode29('p',w[i],manual);
+ function refresh(){const ok=eligible();const commands=ok?callsAssistantCommands31(callsSaved29.times,lang):[];schedule.textContent=ok?a[5]+': '+callsSaved29.times.join(' · '):c[1];field.value=commands.join('\n');all.disabled=!ok;individual.hidden=!ok;list.replaceChildren();for(const command of commands){const row=callsNode29('div',undefined,list);callsNode29('p',command,row);callsButton29(a[7],row,()=>copy31(command));}instructions.textContent=b[4].replace('{a}',callsAssistantPlatform31==='ios'?'Siri':'Gemini');result.textContent='';}
+ select.onchange=()=>{callsAssistantPlatform31=select.value;refresh();};
+ for(const input of callsRoot29.querySelectorAll('input[type="time"]'))input.addEventListener('input',refresh);
+ refresh();
+}
+
 function callsDraw29(message=''){
  const w=callsText29[lang]||callsText29.es;callsRoot29.replaceChildren();callsNode29('summary',w[0],callsRoot29);const body=callsNode29('div',undefined,callsRoot29);body.className='instLegalBody';body.style.cssText='display:grid;gap:9px';callsNode29('p',w[1],body);callsNode29('p',w[2],body);
  callsDraft29.forEach((time,i)=>{const row=callsNode29('div',undefined,body);row.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap';const label=callsNode29('label',w[3]+' '+(i+1),row);label.htmlFor='callsTime29_'+i;label.style.flex='1';const input=callsNode29('input',undefined,row);input.type='time';input.id=label.htmlFor;input.value=time;input.style.cssText='width:120px;min-height:44px;font:inherit';input.oninput=()=>{callsDraft29[i]=input.value;};const del=callsButton29('×',row,()=>{if(callsDraft29.length>3&&confirm(w[17])){callsDraft29.splice(i,1);callsDraw29();}});del.setAttribute('aria-label',w[18]+' '+(i+1));del.disabled=callsDraft29.length<=3;});
  const add=callsButton29('+ '+w[4],body,()=>{if(callsDraft29.length>=1440)return;callsDraft29.push('');callsDraw29();$('callsTime29_'+(callsDraft29.length-1)).focus();});add.disabled=callsDraft29.length>=1440;
  const save=callsButton29(w[5],body,()=>{if(!callsValid29(callsDraft29)){alert(w[16]);return;}const next={times:[...callsDraft29].sort(),active:true};if(!callsPersist29(next)){alert(w[19]);return;}callsDraft29=[...next.times];callsBadgeClear30();callsDraw29(w[15]);});save.classList.add('primary');
  if(callsSaved29.active)callsButton29(w[6],body,()=>{if(!confirm(w[20]))return;if(!callsPersist29({...callsSaved29,active:false})){alert(w[19]);return;}callsBadgeClear30();callsDraw29(w[15]);});
- const status=callsNode29('p',undefined,body);status.id='callsStatus29';status.className='note';callsStatus29();const msg=callsNode29('p',message,body);msg.setAttribute('role','status');msg.hidden=!message;callsNode29('p',w[22],body).className='muted';callsNode29('p',w[14],body).className='note';const bw=callsBadgeWords30[lang]||callsBadgeWords30.es;callsButton29(bw[0],body,callsBadgeEnable30);callsNode29('p',bw[4],body).className='note';const guide=callsNode29('details',undefined,body);callsNode29('summary',w[10],guide);for(const i of [11,12,13])callsNode29('p',w[i],guide);
+ const status=callsNode29('p',undefined,body);status.id='callsStatus29';status.className='note';callsStatus29();const msg=callsNode29('p',message,body);msg.setAttribute('role','status');msg.hidden=!message;callsNode29('p',w[22],body).className='muted';callsNode29('p',w[14],body).className='note';const bw=callsBadgeWords30[lang]||callsBadgeWords30.es;callsButton29(bw[0],body,callsBadgeEnable30);callsNode29('p',bw[4],body).className='note';const guide=callsNode29('details',undefined,body);callsNode29('summary',w[10],guide);callsAssistantDraw31(guide,w);
 }
 const callsTranslate29=translate;translate=function(){callsTranslate29();callsDraw29();};callsDraw29();setInterval(callsStatus29,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)callsStatus29();});window.addEventListener('pageshow',callsStatus29);
 
 callsBadgeClear30();setInterval(callsBadgeTick30,1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)callsBadgeClear30();});window.addEventListener("pageshow",callsBadgeClear30);
+
+// Legal menu: navigation only; original documentation and storage are preserved.
+const legalMenu28Labels={es:'Legales',en:'Legal',pt:'Informações legais',fr:'Mentions légales',it:'Informazioni legali',de:'Rechtliches'};
+for(const [code,label] of Object.entries(legalMenu28Labels))dict[code].legalMenu28=label;
+$('institutionalLegalOpen28').onclick=()=>{if(page==='preferences'){show('institutionalLegalPage28');}};
+$('institutionalLegalBack28').onclick=()=>{if(page==='institutionalLegalPage28'){show('preferences');$('institutionalLegalOpen28').focus({preventScroll:true});}};
+translate();
