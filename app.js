@@ -1759,7 +1759,7 @@ de:['Einladungen zum Gebet','Nimm dir mitten im Alltag besondere Zeit für das p
 const callsValid29=a=>Array.isArray(a)&&a.length>=3&&a.length<=1440&&a.every(v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v))&&new Set(a).size===a.length;
 function callsLoad29(){try{const v=JSON.parse(pilotPrefs.getItem(callsKey29));if(v&&callsValid29(v.times)&&typeof v.active==='boolean')return {times:[...v.times].sort(),active:v.active};}catch{}return {times:['09:00','15:00','20:00'],active:false};}
 let callsSaved29=callsLoad29(),callsDraft29=[...callsSaved29.times];
-const callsRoot29=document.createElement('details');callsRoot29.id='prayerCalls29';callsRoot29.className='card instLegalDoc';callsRoot29.style.margin='14px 0';$('v15Settings').before(callsRoot29);
+const callsRoot29=document.createElement('details');callsRoot29.id='prayerCalls29';callsRoot29.className='card instLegalDoc';callsRoot29.style.margin='14px 0';$('pilotPinSettings').before(callsRoot29);
 const callsNode29=(tag,txt,parent)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(parent)parent.append(e);return e;};
 const callsButton29=(txt,parent,fn)=>{const b=callsNode29('button',txt,parent);b.type='button';b.className='btn';b.onclick=fn;return b;};
 function callsPersist29(next){try{const raw=JSON.stringify(next);localStorage.setItem(preferenceKey(callsKey29),raw);if(localStorage.getItem(preferenceKey(callsKey29))!==raw)throw Error();pilotMap.set(callsKey29,raw);callsSaved29=next;return true;}catch{return false;}}
