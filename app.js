@@ -709,14 +709,8 @@ function catMatches16(e){return !categoryFilter16||(categoryFilter16==='@none'?!
 const $=id=>document.getElementById(id);let preference=pilotPrefs.getItem('mp-language')||'auto';if(!['auto','es','en','pt','fr','it','de'].includes(preference))preference='es';let lang='es';let entries=[];let page='home',editing=null,selected=null,filter='all',original='';
 function language(){const detected=(navigator.languages||[navigator.language||'es']).map(x=>x.split('-')[0]);return preference==='auto'?(detected.find(x=>dict[x])||'es'):preference}
 function t(k){return dict[lang][k]||dict.es[k]||k}
-const taglineLines={
-  es:["Mis peticiones y","agradecimientos a Dios."],
-  en:["My requests and","thanks to God."],
-  pt:["Meus pedidos e","agradecimentos a Deus."],
-  fr:["Mes demandes et","mes remerciements à Dieu."],
-  it:["Le mie richieste e","i miei ringraziamenti a Dio."],
-  de:["Meine Bitten und","mein Dank an Gott."]
-};
+const taglineLines={"es":["Mis peticiones y","agradecimientos a Dios."],"en":["My requests and","thanks to God."],"pt":["Meus pedidos e","agradecimentos a Deus."],"fr":["Mes demandes et","mes remerciements à Dieu."],"it":["Le mie richieste e","i miei ringraziamenti a Dio."],"de":["Meine Bitten und","mein Dank an Gott."]};
+for(const [locale,lines] of Object.entries(taglineLines)) dict[locale].appIdentityTagline=lines.join(" ");
 
 for(const [locale,label] of Object.entries({"es": "Versión BETA", "en": "BETA version", "pt": "Versão BETA", "fr": "Version BÊTA", "it": "Versione BETA", "de": "BETA-Version"}))dict[locale].betaLabel29=label;
 function translate(){lang=language();document.documentElement.lang=lang;const lines=taglineLines[lang]||taglineLines.es;$('taglineFirst').textContent=lines[0];$('taglineSecond').textContent=lines[1];document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=t(el.dataset.placeholder));$('language').value=preference;document.title=t('name');if(page==='listing')renderList();if(page==='detail')renderDetail()}
