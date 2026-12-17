@@ -717,14 +717,15 @@ function translate(){lang=language();document.documentElement.lang=lang;const li
 function show(next){page=next;document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==next));window.scrollTo(0,0)}
 function startEditor(id=null){editing=id;const entry=entries.find(x=>x.id===id);original=entry?.text||'';$('body').value=original;loadDraft18(entry);photoDraft17=photos17(entry?.photos);photoOriginal17=JSON.stringify(photoDraft17);photoEpoch17++;photoPending17=false;$('photoInput17').value='';photoRender17();originalCat16=entry?catId16(entry):'';catSelect16($('catEditor16'),false,originalCat16);show('editor');$('body').focus()}
 function list(which){filter=which;renderList();show('listing')}
-function renderList(){const target=$('items');target.replaceChildren();$('listTitle').textContent=filter==='answered'?t('answered'):t('my');catListControls16();const filtered=entries.filter(x=>(filter!=='answered'||x.answered)&&catMatches16(x)).sort((a,b)=>b.created-a.created);if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=t('empty');target.append(p);return}for(const e of filtered){const b=document.createElement('button');b.className='card entry';const status=document.createElement('span');status.className='pill';status.textContent=e.answered?t('done'):t('pending');const p=document.createElement('p');p.textContent=e.text;const heading=document.createElement('strong');heading.textContent=titleLabel18(e);const head=document.createElement('div');head.className='prayerHead18';head.append(heading);const cover=photos17(e.photos)[0];if(cover){const im=photoImage17(cover);im.className='photoThumb17';head.append(im);}b.append(head);const date=document.createElement('div');date.className='muted';date.textContent=prayerDate14(e);b.append(date,status);const category=categories16.find(c=>c.id===catId16(e));if(category){const label=document.createElement('div');label.className='muted';label.textContent=catName16(category);b.append(label);}b.append(p);if(e.audio){const a=document.createElement('span');a.className='muted audioMeta18';a.textContent='♫ '+t('audioSaved181')+' · '+t('audioListen181');b.append(a);}b.onclick=()=>{selected=e.id;renderDetail();show('detail')};target.append(b)}}
+function prayerChronology35(a,b){return b.created-a.created||String(a.id).localeCompare(String(b.id));}
+function renderList(){const target=$('items');target.replaceChildren();$('listTitle').textContent=filter==='answered'?t('answered'):t('my');catListControls16();const filtered=entries.filter(x=>(filter!=='answered'||x.answered)&&catMatches16(x)).sort(prayerChronology35);if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=t('empty');target.append(p);return}for(const e of filtered){const b=document.createElement('button');b.className='card entry';const status=document.createElement('span');status.className='pill';status.textContent=e.answered?t('done'):t('pending');const p=document.createElement('p');p.textContent=e.text;const heading=document.createElement('strong');heading.textContent=titleLabel18(e);const head=document.createElement('div');head.className='prayerHead18';head.append(heading);const cover=photos17(e.photos)[0];if(cover){const im=photoImage17(cover);im.className='photoThumb17';head.append(im);}b.append(head);const date=document.createElement('div');date.className='muted';date.textContent=prayerDate14(e);b.append(date,status);const category=categories16.find(c=>c.id===catId16(e));if(category){const label=document.createElement('div');label.className='muted';label.textContent=catName16(category);b.append(label);}b.append(p);if(e.audio){const a=document.createElement('span');a.className='muted audioMeta18';a.textContent='♫ '+t('audioSaved181')+' · '+t('audioListen181');b.append(a);}b.onclick=()=>{selected=e.id;renderDetail();show('detail')};target.append(b)}}
 
 function verTodasLasPlegarias() {
   const contenedor = document.getElementById('items');
   contenedor.replaceChildren();
 
   const ordenadas = entries.filter(x => (filter !== 'answered' || x.answered)&&catMatches16(x)).sort(
-    (a, b) => new Date(b.created) - new Date(a.created)
+    prayerChronology35
   );
 
   ordenadas.forEach(plegaria => {
@@ -1296,7 +1297,7 @@ translate();
 
 // V13: stable numeric record reference, localized sharing and vault retry delay.
 // V14: display the original creation date; keep record IDs unchanged.
-function prayerDate14(e){return new Date(e.created).toLocaleDateString(lang,{year:'numeric',month:'2-digit',day:'2-digit'});}
+function prayerDate14(e){return new Date(e.created).toLocaleString(lang,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});}
 const words13={es:['Mi petición a Dios ha sido atendida.','Demasiados intentos. Esperá {s} segundos o recuperá tu contraseña.','Contraseña incorrecta o bóveda no disponible. Intentos restantes: {n}.','Elegí el archivo de tu copia guardada. Luego escribí su contraseña.'],en:['God has answered my prayer.','Too many attempts. Wait {s} seconds or recover your password.','Incorrect password or vault unavailable. Attempts remaining: {n}.','Choose your saved backup file, then enter its password.'],pt:['Meu pedido a Deus foi atendido.','Muitas tentativas. Aguarde {s} segundos ou recupere sua senha.','Senha incorreta ou cofre indisponível. Tentativas restantes: {n}.','Escolha o arquivo da cópia salva e digite a senha.'],fr:['Ma prière à Dieu a été exaucée.','Trop de tentatives. Attendez {s} secondes ou récupérez votre mot de passe.','Mot de passe incorrect ou coffre indisponible. Tentatives restantes : {n}.','Choisissez votre fichier de sauvegarde puis saisissez son mot de passe.'],it:['La mia preghiera a Dio è stata esaudita.','Troppi tentativi. Attendi {s} secondi o recupera la password.','Password errata o cassaforte non disponibile. Tentativi rimasti: {n}.','Scegli il file della copia salvata e inserisci la password.'],de:['Mein Gebet zu Gott wurde erhört.','Zu viele Versuche. Warte {s} Sekunden oder stelle dein Passwort wieder her.','Falsches Passwort oder Tresor nicht verfügbar. Verbleibende Versuche: {n}.','Wähle deine Sicherungsdatei und gib ihr Passwort ein.']};
 for(const l of Object.keys(words13))['answeredShare13','vaultWait13','vaultFail13','backupGuide13'].forEach((k,i)=>dict[l][k]=words13[l][i]);
 const retryKey13='vault-retries-v13';
@@ -1496,21 +1497,7 @@ const show18=show;show=function(next){if(page==='editor'&&next!=='editor')clearA
 const translate18=translate;translate=function(){translate18();if(page==='editor')audioRender18();};
 translate();welcomeBoot163();
 
-// V18.2: direct audio actions on home, list and existing prayer.
-function openAudio182(id,kind){
- if(!pilotSession||pilotBusy||pilotQuick)return;
- if(id!==null&&!entries.some(e=>e.id===id))return;
- startEditor(id);
- const control=$(kind==='record'?'audioRecord18':'audioAdd18');
- control.focus({preventScroll:true});
- control.scrollIntoView({block:'center'});
- if(!control.disabled)control.click();
-}
-for(const prefix of ['home','list','detail']){
- $(prefix+'Record182').onclick=()=>openAudio182(prefix==='detail'?selected:null,'record');
- $(prefix+'Import182').onclick=()=>openAudio182(prefix==='detail'?selected:null,'import');
-}
-const renderDetail182=renderDetail;renderDetail=function(){renderDetail182();const e=entries.find(x=>x.id===selected);$('detailAudio182').hidden=!e||!!e.audio;};
+// Audio capture and import are available exclusively in the prayer editor.
 // Keep the new audio controls visible when opening the editor normally.
 const startEditor182=startEditor;startEditor=function(id=null){startEditor182(id);$('prayerTitle18').focus({preventScroll:true});window.scrollTo(0,0);};
 
@@ -1882,8 +1869,8 @@ translate();
 
 
 // Managed updates: no access to prayer records, vaults, PINs or pastoral data.
-const MP_RELEASE_ID_33="personal_v20_22_beta_inicio_dictado";
-const mpRelease33={id:MP_RELEASE_ID_33,label:'V20.22',sequence:2022};
+const MP_RELEASE_ID_33="personal_v20_23_beta_orden_audio";
+const mpRelease33={id:MP_RELEASE_ID_33,label:'V20.23',sequence:2023};
 const mpUpdateWords33={
  es:['Actualizaciones','Versión instalada','Buscar actualizaciones','Actualización automática','A partir de 30 días de la publicación. Preferentemente de 02:00 a 05:00, hora local, o al iniciar de forma segura.','Nueva actualización disponible','Actualizar ahora','Más tarde','Buscando actualizaciones…','No se detectó una nueva versión.','Sin conexión o consulta no disponible.','Preparando la actualización…','Cerrá las otras ventanas de esta aplicación y volvé a intentar.','Terminá y guardá tus tareas antes de actualizar.','Las actualizaciones son gratuitas. No es necesario reinstalar. Conservá una copia de seguridad.','Días restantes hasta la actualización automática','El dispositivo decide cuándo puede trabajar en segundo plano.','No se pudo completar la actualización. Volvé a intentar.','Abrir Actualizaciones','Actualización preparada; se aplicará al volver a abrir.','El navegador no admite actualizaciones gestionadas.'],
  en:['Updates','Installed version','Check for updates','Automatic updates','30 days after publication. Preferably 02:00–05:00 local time, or at a safe startup.','New update available','Update now','Later','Checking for updates…','No new version detected.','Offline or check unavailable.','Preparing update…','Close other windows of this app and try again.','Finish and save your work before updating.','Updates are free. No reinstallation required. Keep a backup.','Days until automatic update','The device decides when background execution is possible.','Update could not be completed. Try again.','Open Updates','Update ready; it will apply when reopened.','Managed updates are unavailable in this browser.'],
@@ -1931,4 +1918,13 @@ $('mpHome34').onclick=()=>{
  if((editorDirty||otherDraft)&&!confirm(t('mpHomeConfirm34')))return;
  $('v15Home').click();
 };
+translate();
+
+// V35: explicit writing entry and concise import guidance, in all six locales.
+const mpWords35={"es": ["Escribir mi plegaria", "Nueva plegaria", "En iPhone: WhatsApp → mantené pulsado el audio → Reenviar → Compartir → Guardar en Archivos. Regresá aquí y tocá Importar audio. En PC: descargá el audio desde WhatsApp Web y seleccioná el archivo."], "en": ["Write my prayer", "New prayer", "On iPhone: WhatsApp → press and hold the audio → Forward → Share → Save to Files. Return here and tap Import audio. On PC: download the audio from WhatsApp Web and select the file."], "pt": ["Escrever minha oração", "Nova oração", "No iPhone: WhatsApp → mantenha o áudio pressionado → Encaminhar → Compartilhar → Salvar em Arquivos. Volte aqui e toque em Importar áudio. No PC: baixe o áudio pelo WhatsApp Web e selecione o arquivo."], "fr": ["Écrire ma prière", "Nouvelle prière", "Sur iPhone : WhatsApp → appui long sur l’audio → Transférer → Partager → Enregistrer dans Fichiers. Revenez ici et touchez Importer l’audio. Sur PC : téléchargez l’audio depuis WhatsApp Web et sélectionnez le fichier."], "it": ["Scrivere la mia preghiera", "Nuova preghiera", "Su iPhone: WhatsApp → tieni premuto l’audio → Inoltra → Condividi → Salva su File. Torna qui e tocca Importa audio. Su PC: scarica l’audio da WhatsApp Web e seleziona il file."], "de": ["Mein Gebet schreiben", "Neues Gebet", "Auf dem iPhone: WhatsApp → Audio gedrückt halten → Weiterleiten → Teilen → In Dateien sichern. Kehre hierher zurück und tippe auf Audio importieren. Am PC: Audio über WhatsApp Web herunterladen und die Datei auswählen."]};
+for(const [l,w] of Object.entries(mpWords35)){Object.assign(dict[l],{mpWrite35:w[0],mpNew35:w[1],audioImportHelp181:w[2]});}
+$('mpWrite35').onclick=$('mpDictate34').onclick;
+function mpEditorTitleUpdate35(){const el=$('mpEditorTitle35');el.dataset.i=editing===null?'mpNew35':'write';el.textContent=t(el.dataset.i);}
+const mpStart35=startEditor;startEditor=function(id=null){mpStart35(id);mpEditorTitleUpdate35();};
+const mpTranslate35=translate;translate=function(){mpTranslate35();mpEditorTitleUpdate35();};
 translate();

@@ -1,6 +1,6 @@
 'use strict';
 // Release number is internal and always increases, even when public labels reset to V.1.
-const RELEASE={id:'personal_v20_22_beta_inicio_dictado',label:'V20.22',sequence:2022,publishedAt:'2026-12-17T00:00:00Z',script:'app.js?v=beta20-22'};
+const RELEASE={id:'personal_v20_23_beta_orden_audio',label:'V20.23',sequence:2023,publishedAt:'2026-12-17T00:00:00Z',script:'app.js?v=beta20-23'};
 const SCOPE=self.registration.scope, ROOT=new URL('index.html',SCOPE).href;
 const PREFIX='mp-managed-release:'+SCOPE+':', META=PREFIX+'control', CACHE=PREFIX+RELEASE.id;
 const key=n=>new URL('__mp_update_internal__/'+n,SCOPE).href;
