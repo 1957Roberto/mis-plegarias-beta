@@ -1882,8 +1882,8 @@ translate();
 
 
 // Managed updates: no access to prayer records, vaults, PINs or pastoral data.
-const MP_RELEASE_ID_33="personal_v20_20_beta_actualizaciones";
-const mpRelease33={id:MP_RELEASE_ID_33,label:'V20.20',sequence:2020};
+const MP_RELEASE_ID_33="personal_v20_21_beta_boton_actualizaciones";
+const mpRelease33={id:MP_RELEASE_ID_33,label:'V20.21',sequence:2021};
 const mpUpdateWords33={
  es:['Actualizaciones','Versión instalada','Buscar actualizaciones','Actualización automática','A partir de 30 días de la publicación. Preferentemente de 02:00 a 05:00, hora local, o al iniciar de forma segura.','Nueva actualización disponible','Actualizar ahora','Más tarde','Buscando actualizaciones…','No se detectó una nueva versión.','Sin conexión o consulta no disponible.','Preparando la actualización…','Cerrá las otras ventanas de esta aplicación y volvé a intentar.','Terminá y guardá tus tareas antes de actualizar.','Las actualizaciones son gratuitas. No es necesario reinstalar. Conservá una copia de seguridad.','Días restantes hasta la actualización automática','El dispositivo decide cuándo puede trabajar en segundo plano.','No se pudo completar la actualización. Volvé a intentar.','Abrir Actualizaciones','Actualización preparada; se aplicará al volver a abrir.','El navegador no admite actualizaciones gestionadas.'],
  en:['Updates','Installed version','Check for updates','Automatic updates','30 days after publication. Preferably 02:00–05:00 local time, or at a safe startup.','New update available','Update now','Later','Checking for updates…','No new version detected.','Offline or check unavailable.','Preparing update…','Close other windows of this app and try again.','Finish and save your work before updating.','Updates are free. No reinstallation required. Keep a backup.','Days until automatic update','The device decides when background execution is possible.','Update could not be completed. Try again.','Open Updates','Update ready; it will apply when reopened.','Managed updates are unavailable in this browser.'],
