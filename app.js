@@ -554,10 +554,11 @@ document.querySelector('#gratitudeEditor [data-back]').addEventListener('click',
  if ((titulo || texto) && !confirm(t('gratitudeExit'))) {
     return;
   }
+const wasEditing=gratitudeEditingId!==null;
 gratitudeEditingId = null;
 document.getElementById('gratitudeTitle').value = '';
 document.getElementById('gratitudeText').value = '';
-  show('home');
+  if(wasEditing){actualizarModoAgradecimiento();mostrarAgradecimientos();show('gratitudeList');}else show('home');
 });
 
 function mostrarAgradecimientos() {
@@ -749,7 +750,7 @@ function verTodasLasPlegarias() {
 document.getElementById('verTodas').addEventListener('click', verTodasLasPlegarias);
 
 function renderDetail(){const e=entries.find(x=>x.id===selected);if(!e)return list('all');$('detailTitle18').textContent=titleLabel18(e);for(const a of $('audioDetail18').querySelectorAll('audio'))a.pause();$('audioDetail18').replaceChildren();audioDisplay18($('audioDetail18'),e.audio);$('detailDate').textContent=prayerDate14(e);$('catDetail16').textContent=categories16.find(c=>c.id===catId16(e))?catName16(categories16.find(c=>c.id===catId16(e))):t('catNone16');$('detailStatus').textContent=e.answered?t('done'):t('pending');$('detailText').textContent=e.text;$('photoDetail17').replaceChildren();photoDisplay17($('photoDetail17'),e.photos);$('toggle').textContent=e.answered?t('unmark'):t('mark');$('detailThanks').classList.toggle('hidden',!e.thanks);$('thanksText').textContent=e.thanks||'';$('thanksForm').classList.toggle('hidden',!e.answered);$('thanksInput').value=e.thanks||''}
-function back(){if(page==='editor'&&($('body').value!==original||$('catEditor16').value!==originalCat16||JSON.stringify(photoDraft17)!==photoOriginal17||photoPending17||draftChanged18())&&!confirm(t('unsaved')))return;show('home')}
+function back(){if(page==='editor'){if(record18||audioBusy18||photoPending17||transJob19||document.querySelector('dialog[open]')){alert(t('mpHomeBusy34'));return;}if(($('body').value!==original||$('catEditor16').value!==originalCat16||JSON.stringify(photoDraft17)!==photoOriginal17||draftChanged18()||(!$('transResult19').hidden&&!!$('transText19').value.trim()))&&!confirm(t('unsaved')))return;if(editing!==null&&entries.some(e=>e.id===editing)){selected=editing;show('detail');renderDetail();return;}}show('home')}
 $('new').onclick=()=>startEditor();
 $('all').onclick=()=>{categoryFilter16='';list('all');}; $('answered').onclick=()=>{categoryFilter16='';list('answered');};
 $('settings').onclick=()=>show('preferences');
@@ -1826,8 +1827,8 @@ translate();
 
 
 // Managed updates: no access to prayer records, vaults, PINs or pastoral data.
-const MP_RELEASE_ID_33="personal_v1_1_calls_2025";
-const mpRelease33={id:MP_RELEASE_ID_33,label:'V.1.1',sequence:2025};
+const MP_RELEASE_ID_33="personal_v1_2_navigation_2026";
+const mpRelease33={id:MP_RELEASE_ID_33,label:'V.1.2',sequence:2026};
 const mpUpdateWords33={
  es:['Actualizaciones','Versión instalada','Buscar actualizaciones','Actualización automática','A partir de 30 días de la publicación. Preferentemente de 02:00 a 05:00, hora local, o al iniciar de forma segura.','Nueva actualización disponible','Actualizar ahora','Más tarde','Buscando actualizaciones…','No se detectó una nueva versión.','Sin conexión o consulta no disponible.','Preparando la actualización…','Cerrá las otras ventanas de esta aplicación y volvé a intentar.','Terminá y guardá tus tareas antes de actualizar.','Las actualizaciones son gratuitas. No es necesario reinstalar. Conservá una copia de seguridad.','Días restantes hasta la actualización automática','El dispositivo decide cuándo puede trabajar en segundo plano.','No se pudo completar la actualización. Volvé a intentar.','Abrir Actualizaciones','Actualización preparada; se aplicará al volver a abrir.','El navegador no admite actualizaciones gestionadas.'],
  en:['Updates','Installed version','Check for updates','Automatic updates','30 days after publication. Preferably 02:00–05:00 local time, or at a safe startup.','New update available','Update now','Later','Checking for updates…','No new version detected.','Offline or check unavailable.','Preparing update…','Close other windows of this app and try again.','Finish and save your work before updating.','Updates are free. No reinstallation required. Keep a backup.','Days until automatic update','The device decides when background execution is possible.','Update could not be completed. Try again.','Open Updates','Update ready; it will apply when reopened.','Managed updates are unavailable in this browser.'],
@@ -1867,14 +1868,30 @@ const mpUXWords34={"es": ["Dictar directamente al texto", "Tocá este botón y d
 for(const [l,w] of Object.entries(mpUXWords34)){Object.assign(dict[l],{mpDictate34:w[0],mpDictateHint34:w[1],transFallback20:w[2],transSummary20:w[0],mpHomeBusy34:w[3],mpHomeConfirm34:w[4]});}
 $('mpDictate34').onclick=()=>{if(page==='editor'&&pilotSession&&!pilotQuick&&!pilotBusy){$('body').scrollIntoView({block:'center'});$('body').focus({preventScroll:true});}};
 $('transSummary20').onclick=$('mpDictate34').onclick;
+// V1.2: contextual back navigation; never close the session from the interior bar.
+const mpBackWords37={es:'← Volver',en:'← Back',pt:'← Voltar',fr:'← Retour',it:'← Indietro',de:'← Zurück'};
+function mpBackPaint37(){
+ const bar=$('mpHomeBar34'),button=$('mpHome34');
+ bar.hidden=page==='home';bar.style.display=page==='home'?'none':'';
+ button.textContent=mpBackWords37[lang]||mpBackWords37.es;
+}
+const mpBackShow37=show;show=function(next){mpBackShow37(next);mpBackPaint37();};
+const mpBackTranslate37=translate;translate=function(){mpBackTranslate37();mpBackPaint37();};
 $('mpHome34').onclick=()=>{
- if(!pilotSession||pilotQuick||pilotBusy)return;
+ if(!pilotSession||pilotQuick||pilotBusy||page==='home')return;
  if(record18||audioBusy18||photoPending17||transJob19||document.querySelector('dialog[open]')){alert(t('mpHomeBusy34'));return;}
- const editorDirty=page==='editor'&&($('body').value!==original||$('catEditor16').value!==originalCat16||JSON.stringify(photoDraft17)!==photoOriginal17||draftChanged18()||(!$('transResult19').hidden&&!!$('transText19').value.trim()));
- if(page==='callsPage36')callsSync36();
- const otherDraft=page==='gratitudeEditor'||(page==='callsPage36'&&callsDirty36())||(page==='preferences'&&(!$('bkPanel').hidden||!$('bkPrepared20').hidden));
- if((editorDirty||otherDraft)&&!confirm(t('mpHomeConfirm34')))return;
- $('v15Home').click();
+ switch(page){
+  case 'callsGuidePage36':callsDraw29();show('callsPage36');break;
+  case 'callsPage36':callsLeave36();break;
+  case 'detail':$('backList').click();break;
+  case 'gratitudeList':$('backGratitudes').click();break;
+  case 'gratitudeEditor':document.querySelector('#gratitudeEditor [data-back]').click();break;
+  case 'learnPage202':$('learnBack202').click();break;
+  case 'institutionalLegalPage28':$('institutionalLegalBack28').click();break;
+  case 'editor':back();break;
+  case 'preferences':if((!$('bkPanel').hidden||!$('bkPrepared20').hidden)&&!confirm(t('unsaved')))return;show('home');break;
+  default:show('home');
+ }
 };
 translate();
 
