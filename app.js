@@ -719,7 +719,7 @@ function show(next){page=next;document.querySelectorAll('main section').forEach(
 function startEditor(id=null){editing=id;const entry=entries.find(x=>x.id===id);original=entry?.text||'';$('body').value=original;loadDraft18(entry);photoDraft17=photos17(entry?.photos);photoOriginal17=JSON.stringify(photoDraft17);photoEpoch17++;photoPending17=false;$('photoInput17').value='';photoRender17();originalCat16=entry?catId16(entry):'';catSelect16($('catEditor16'),false,originalCat16);show('editor');$('body').focus()}
 function list(which){filter=which;renderList();show('listing')}
 function prayerChronology35(a,b){return b.created-a.created||String(a.id).localeCompare(String(b.id));}
-function renderList(){const target=$('items');target.replaceChildren();$('listTitle').textContent=filter==='answered'?t('answered'):t('my');catListControls16();const filtered=entries.filter(x=>(filter!=='answered'||x.answered)&&catMatches16(x)).sort(prayerChronology35);if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=t('empty');target.append(p);return}for(const e of filtered){const b=document.createElement('button');b.className='card entry';const status=document.createElement('span');status.className='pill';status.textContent=e.answered?t('done'):t('pending');const p=document.createElement('p');p.textContent=e.text;const heading=document.createElement('strong');heading.textContent=titleLabel18(e);const head=document.createElement('div');head.className='prayerHead18';head.append(heading);const cover=photos17(e.photos)[0];if(cover){const im=photoImage17(cover);im.className='photoThumb17';head.append(im);}b.append(head);const date=document.createElement('div');date.className='muted';date.textContent=prayerDate14(e);b.append(date,status);const category=categories16.find(c=>c.id===catId16(e));if(category){const label=document.createElement('div');label.className='muted';label.textContent=catName16(category);b.append(label);}b.append(p);if(e.audio){const a=document.createElement('span');a.className='muted audioMeta18';a.textContent='♫ '+t('audioSaved181')+' · '+t('audioListen181');b.append(a);}b.onclick=()=>{selected=e.id;renderDetail();show('detail')};target.append(b)}}
+function renderList(){const target=$('items');target.replaceChildren();$('listTitle').textContent=filter==='answered'?t('answered'):t('my');catListControls16();const filtered=entries.filter(x=>(filter!=='answered'||x.answered)&&catMatches16(x)).sort(prayerChronology35);if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=t('empty');target.append(p);return}for(const e of filtered){const b=document.createElement('button');b.className='card entry compactPrayer41';const status=document.createElement('span');status.className='pill';status.textContent=e.answered?t('done'):t('pending');const p=document.createElement('p');p.className='prayerText41';p.textContent=e.text;const heading=document.createElement('strong');heading.textContent=titleLabel18(e);heading.className='prayerTitle41';const cover=photos17(e.photos)[0];if(cover){const im=photoImage17(cover);im.className='photoThumb17 compactThumb41';b.append(im);}b.append(heading);const date=document.createElement('div');date.className='muted';date.textContent=prayerDate14(e);b.append(date,status);const category=categories16.find(c=>c.id===catId16(e));if(category){const label=document.createElement('div');label.className='muted';label.textContent=catName16(category);b.append(label);}b.append(p);if(e.audio){const a=document.createElement('span');a.className='muted audioMeta18';a.textContent='♫ '+t('audioSaved181')+' · '+t('audioListen181');b.append(a);}b.onclick=()=>{selected=e.id;renderDetail();show('detail')};target.append(b)}}
 
 function verTodasLasPlegarias() {
   const contenedor = document.getElementById('items');
@@ -731,16 +731,18 @@ function verTodasLasPlegarias() {
 
   ordenadas.forEach(plegaria => {
     const tarjeta = document.createElement('div');
-    tarjeta.className = 'card';
+    tarjeta.className = 'card compactPrayer41';
 
     const titulo = document.createElement('h3');
+    titulo.className='prayerTitle41';
     titulo.textContent = titleLabel18(plegaria);
 
     const texto = document.createElement('p');
     texto.textContent = plegaria.text || '';
+    texto.className='prayerText41';
     texto.style.whiteSpace = 'pre-wrap';
 
-    const head=document.createElement('div');head.className='prayerHead18';head.append(titulo);const ph=document.createElement('div');ph.className='photoColumn18';photoDisplay17(ph,plegaria.photos);head.append(ph);tarjeta.append(head);const date=document.createElement('p');date.className='muted';date.textContent=prayerDate14(plegaria);tarjeta.append(date);const category=categories16.find(c=>c.id===catId16(plegaria));if(category){const label=document.createElement('p');label.className='muted';label.textContent=catName16(category);tarjeta.append(label);}tarjeta.append(texto);audioDisplay18(tarjeta,plegaria.audio);
+    const ph=document.createElement('div');ph.className='photoColumn18 compactPhotos41';photoDisplay17(ph,plegaria.photos);if(ph.childElementCount)tarjeta.append(ph);tarjeta.append(titulo);const date=document.createElement('p');date.className='muted';date.textContent=prayerDate14(plegaria);tarjeta.append(date);const category=categories16.find(c=>c.id===catId16(plegaria));if(category){const label=document.createElement('p');label.className='muted';label.textContent=catName16(category);tarjeta.append(label);}tarjeta.append(texto);audioDisplay18(tarjeta,plegaria.audio);
     contenedor.appendChild(tarjeta);
   });
 
@@ -1856,8 +1858,8 @@ translate();
 
 
 // Managed updates: no access to prayer records, vaults, PINs or pastoral data.
-const MP_RELEASE_ID_33="personal_v1_5_audio_badge_2028";
-const mpRelease33={id:MP_RELEASE_ID_33,label:'V.1.5',sequence:2028};
+const MP_RELEASE_ID_33="personal_v1_6_compact_cards_2029";
+const mpRelease33={id:MP_RELEASE_ID_33,label:'V.1.6',sequence:2029};
 const mpUpdateWords33={
  es:['Actualizaciones','Versión instalada','Buscar actualizaciones','Actualización automática','A partir de 30 días de la publicación. Preferentemente de 02:00 a 05:00, hora local, o al iniciar de forma segura.','Nueva actualización disponible','Actualizar ahora','Más tarde','Buscando actualizaciones…','No se detectó una nueva versión.','Sin conexión o consulta no disponible.','Preparando la actualización…','Cerrá las otras ventanas de esta aplicación y volvé a intentar.','Terminá y guardá tus tareas antes de actualizar.','Las actualizaciones son gratuitas. No es necesario reinstalar. Conservá una copia de seguridad.','Días restantes hasta la actualización automática','El dispositivo decide cuándo puede trabajar en segundo plano.','No se pudo completar la actualización. Volvé a intentar.','Abrir Actualizaciones','Actualización preparada; se aplicará al volver a abrir.','El navegador no admite actualizaciones gestionadas.'],
  en:['Updates','Installed version','Check for updates','Automatic updates','30 days after publication. Preferably 02:00–05:00 local time, or at a safe startup.','New update available','Update now','Later','Checking for updates…','No new version detected.','Offline or check unavailable.','Preparing update…','Close other windows of this app and try again.','Finish and save your work before updating.','Updates are free. No reinstallation required. Keep a backup.','Days until automatic update','The device decides when background execution is possible.','Update could not be completed. Try again.','Open Updates','Update ready; it will apply when reopened.','Managed updates are unavailable in this browser.'],
