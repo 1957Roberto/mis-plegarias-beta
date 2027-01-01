@@ -1773,7 +1773,8 @@ function callsStatus29(){const status=$('callsStatus29');if(!status)return;const
 const callsBadgeWords30={"es": ["Activar contador exterior", "Contador exterior activado.", "El permiso no está concedido. Revisá las notificaciones en los ajustes del dispositivo.", "El contador exterior no está disponible en este navegador. Instalá la aplicación en la pantalla de inicio de un dispositivo compatible.", "El contador suma los llamados mientras la aplicación puede ejecutar su reloj. Al abrirla se borra y, al detectar una nueva fecha, vuelve a cero. Con la aplicación cerrada o suspendida no se garantiza su actualización.", "La aplicación guarda los horarios, pero no crea ni elimina alarmas del reloj. Si cambiás o desactivás horarios, actualizá las alarmas manualmente."], "en": ["Enable app icon badge", "App icon badge enabled.", "Permission was not granted. Check notification settings on your device.", "App icon badging is unavailable in this browser. Install the app on the home screen of a compatible device.", "The badge counts calls while the app can run its clock. Opening the app clears it; detecting a new date resets it to zero. Updates are not guaranteed when the app is closed or suspended.", "The app saves times but does not create or delete Clock alarms. If you change or deactivate times, update the alarms manually."], "pt": ["Ativar contador no ícone", "Contador no ícone ativado.", "Permissão não concedida. Confira os ajustes de notificações do dispositivo.", "O contador no ícone não está disponível neste navegador. Instale o aplicativo na tela inicial de um dispositivo compatível.", "O contador soma os chamados enquanto o aplicativo pode executar seu relógio. Ao abrir o aplicativo, ele é apagado e, ao detectar uma nova data, volta a zero. A atualização não é garantida com o aplicativo fechado ou suspenso.", "O aplicativo salva os horários, mas não cria nem exclui alarmes do Relógio. Se alterar ou desativar horários, atualize os alarmes manualmente."], "fr": ["Activer le compteur sur l’icône", "Compteur sur l’icône activé.", "Autorisation non accordée. Vérifiez les réglages de notifications de votre appareil.", "Le compteur sur l’icône n’est pas disponible dans ce navigateur. Installez l’application sur l’écran d’accueil d’un appareil compatible.", "Le compteur additionne les appels tant que l’application peut exécuter son horloge. Il s’efface à l’ouverture et revient à zéro lorsqu’une nouvelle date est détectée. Sa mise à jour n’est pas garantie lorsque l’application est fermée ou suspendue.", "L’application enregistre les horaires, mais ne crée ni ne supprime les alarmes de l’Horloge. Si vous modifiez ou désactivez des horaires, actualisez les alarmes manuellement."], "it": ["Attiva il contatore sull’icona", "Contatore sull’icona attivato.", "Autorizzazione non concessa. Controlla le impostazioni delle notifiche del dispositivo.", "Il contatore sull’icona non è disponibile in questo browser. Installa l’app nella schermata Home di un dispositivo compatibile.", "Il contatore somma gli inviti mentre l’app può eseguire il proprio orologio. Si azzera all’apertura e quando viene rilevata una nuova data. L’aggiornamento non è garantito quando l’app è chiusa o sospesa.", "L’app salva gli orari, ma non crea né elimina le sveglie dell’Orologio. Se modifichi o disattivi gli orari, aggiorna manualmente le sveglie."], "de": ["Symbolzähler aktivieren", "Symbolzähler aktiviert.", "Keine Berechtigung erteilt. Prüfe die Mitteilungseinstellungen deines Geräts.", "Der Symbolzähler ist in diesem Browser nicht verfügbar. Installiere die App auf dem Home-Bildschirm eines kompatiblen Geräts.", "Der Zähler summiert Einladungen, solange die App ihre Uhr ausführen kann. Beim Öffnen und beim Erkennen eines neuen Datums wird er auf null zurückgesetzt. Bei geschlossener oder angehaltener App ist die Aktualisierung nicht garantiert.", "Die App speichert Uhrzeiten, erstellt oder löscht jedoch keine Wecker. Wenn du Uhrzeiten änderst oder deaktivierst, aktualisiere die Wecker manuell."]};
 for(const [l,w] of Object.entries(callsBadgeWords30)) callsText29[l][14]=w[5];
 // V1.5: keep the daily count on return; no scheduled background execution promised.
-const badgeKey40='mp-local-daily-badge-v40:'+location.pathname.replace(/index\.html$/,'');
+const badgeLegacyKey41='mp-local-daily-badge-v40:'+location.pathname.replace(/index\.html$/,'');
+const badgeKey40='mp-local-daily-badge-v41:'+location.pathname.replace(/index\.html$/,'');
 const badgeWords40={
  es:['El número indica llamados pendientes de hoy. No se borra al abrir la app. Se reinicia al cambiar el día o al marcar los llamados como revisados. Con la app suspendida o cerrada el número puede quedar desactualizado.','Marcar llamados como revisados','Probar contador del icono (1, 2 o 3)','Elegí un número: 1, 2 o 3.','Solicitud enviada al sistema. Volvé a Inicio para comprobar el icono. No es una alarma real.','No se pudo solicitar el contador. Revisá los permisos de notificaciones y la instalación.'],
  en:['The number shows today’s pending calls. Opening the app does not clear it. It resets on a new day or when you mark calls as reviewed. When the app is suspended or closed, the number may be outdated.','Mark calls as reviewed','Test icon badge (1, 2 or 3)','Choose 1, 2 or 3.','Request sent to the system. Return to Home to check the icon. This is not a real alarm.','Could not request the badge. Check notification permission and installation.'],
@@ -1781,23 +1782,40 @@ const badgeWords40={
  fr:['Le nombre indique les appels en attente aujourd’hui. Ouvrir l’application ne l’efface pas. Il est réinitialisé au changement de jour ou lorsque les appels sont marqués comme vérifiés. Si l’application est suspendue ou fermée, le nombre peut ne pas être à jour.','Marquer les appels comme vérifiés','Tester la pastille (1, 2 ou 3)','Choisissez 1, 2 ou 3.','Demande envoyée au système. Revenez à l’écran d’accueil pour vérifier l’icône. Ce n’est pas une vraie alarme.','Impossible de demander la pastille. Vérifiez les autorisations et l’installation.'],
  it:['Il numero indica gli inviti in attesa oggi. Aprire l’app non lo cancella. Si azzera al cambio del giorno o quando segni gli inviti come controllati. Con l’app sospesa o chiusa il numero può non essere aggiornato.','Segna inviti come controllati','Prova il badge (1, 2 o 3)','Scegli 1, 2 o 3.','Richiesta inviata al sistema. Torna alla schermata Home per controllare l’icona. Non è un vero allarme.','Impossibile richiedere il badge. Controlla autorizzazioni e installazione.'],
  de:['Die Zahl zeigt die heute offenen Gebetsaufrufe. Beim Öffnen der App bleibt sie erhalten. Sie wird am Tageswechsel oder nach dem Bestätigen zurückgesetzt. Bei angehaltener oder geschlossener App kann die Zahl veraltet sein.','Aufrufe als geprüft markieren','Symbolanzeige testen (1, 2 oder 3)','Wähle 1, 2 oder 3.','Anfrage an das System gesendet. Kehre zum Startbildschirm zurück und prüfe das Symbol. Dies ist kein echter Alarm.','Symbolanzeige konnte nicht angefordert werden. Prüfe Berechtigungen und Installation.']};
-for(const [l,w] of Object.entries(badgeWords40))callsBadgeWords30[l][4]=w[0];
-function callsBadgeRead40(now){try{const s=JSON.parse(localStorage.getItem(badgeKey40));if(s&&s.day===callsBadgeDate30(now)&&Number.isInteger(s.minute)&&s.minute>=-1&&s.minute<1440&&Number.isInteger(s.pending)&&s.pending>=0&&s.pending<=1440&&Array.isArray(s.seen)&&s.seen.every(x=>typeof x==='string'&&/^\d{2}:\d{2}$/.test(x)))return {...s,seen:new Set(s.seen)};}catch{}return {...callsBadgeState30(now),minute:-1};}
+// V1.7: ordinal of the latest scheduled call today, never accumulated debt.
+const badgeOrdinalWords41={
+ es:['El número indica el último llamado de hoy (1, 2, 3…). No suma llamados omitidos. Tocá YA HE ORADO para borrarlo hasta el siguiente horario. Al cambiar de fecha se recalcula con la hora local. Si la app está cerrada o suspendida, iOS puede conservar el número anterior hasta que la abras.','YA HE ORADO','Llamado de hoy'],
+ en:['The number identifies today’s latest call (1, 2, 3…). It does not count missed calls. Tap I HAVE PRAYED to clear it until the next time. A new date is recalculated using local time. If the app is closed or suspended, iOS may retain the old number until you open it.','I HAVE PRAYED','Today’s call'],
+ pt:['O número indica o último chamado de hoje (1, 2, 3…). Não soma chamados perdidos. Toque JÁ OREI para apagá-lo até o próximo horário. Em uma nova data, o cálculo usa a hora local. Se o app estiver fechado ou suspenso, o iOS pode manter o número anterior até você abri-lo.','JÁ OREI','Chamado de hoje'],
+ fr:['Le nombre indique le dernier appel du jour (1, 2, 3…). Il ne cumule pas les appels manqués. Touchez J’AI PRIÉ pour l’effacer jusqu’au prochain horaire. À chaque nouvelle date, il est recalculé selon l’heure locale. Si l’app est fermée ou suspendue, iOS peut conserver l’ancien nombre jusqu’à sa réouverture.','J’AI PRIÉ','Appel du jour'],
+ it:['Il numero indica l’ultimo invito di oggi (1, 2, 3…). Non somma gli inviti mancati. Tocca HO PREGATO per cancellarlo fino al prossimo orario. Al cambio di data viene ricalcolato in base all’ora locale. Se l’app è chiusa o sospesa, iOS può mantenere il numero precedente fino alla riapertura.','HO PREGATO','Invito di oggi'],
+ de:['Die Zahl zeigt den letzten Aufruf des heutigen Tages (1, 2, 3 …). Verpasste Aufrufe werden nicht addiert. Tippe auf ICH HABE GEBETET, um die Zahl bis zum nächsten Termin zu löschen. Bei einem neuen Datum wird sie nach Ortszeit neu berechnet. Ist die App geschlossen oder angehalten, kann iOS die alte Zahl bis zum Öffnen behalten.','ICH HABE GEBETET','Heutiger Aufruf']};
+for(const [l,w] of Object.entries(badgeWords40)){w[0]=badgeOrdinalWords41[l][0];w[1]=badgeOrdinalWords41[l][1];callsBadgeWords30[l][4]=w[0];}
+function callsBadgeRead40(now){
+ const fresh=callsBadgeState30(now);
+ try{
+  const raw=localStorage.getItem(badgeKey40);
+  if(raw!==null){const v=JSON.parse(raw);if(v&&v.day===fresh.day&&Number.isInteger(v.ackMinute)&&v.ackMinute>=-1&&v.ackMinute<1440)fresh.ackMinute=v.ackMinute;return fresh;}
+  // Migrate only today's explicit cleared state; never inherit an earlier day's badge.
+  const old=JSON.parse(localStorage.getItem(badgeLegacyKey41));
+  if(old&&old.day===fresh.day&&old.pending===0&&Number.isInteger(old.minute)&&old.minute>=-1&&old.minute<1440)fresh.ackMinute=Math.min(old.minute,callsBadgeMinute30(now));
+ }catch{}return fresh;
+}
 let badgeSerialized40='';
-function callsBadgePersist40(){try{const s=callsBadgeStateLocal30;const v=JSON.stringify({...s,seen:[...s.seen]});if(v!==badgeSerialized40){localStorage.setItem(badgeKey40,v);badgeSerialized40=v;}}catch{}}
+function callsBadgePersist40(){try{const s=callsBadgeStateLocal30;const v=JSON.stringify({day:s.day,ackMinute:s.ackMinute});if(v!==badgeSerialized40){localStorage.setItem(badgeKey40,v);badgeSerialized40=v;}}catch{}}
 let badgeTestUntil40=0;
 async function callsBadgeTest40(){const w=badgeWords40[lang]||badgeWords40.es;if(typeof navigator.setAppBadge!=='function'){alert((callsBadgeWords30[lang]||callsBadgeWords30.es)[3]);return;}try{if(typeof Notification!=='undefined'&&Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){alert(w[5]);return;}const n=prompt(w[3],'1');if(!/^[123]$/.test(n||''))return;badgeTestUntil40=Date.now()+60000;await callsBadgeWrite30(Number(n),true);alert(w[4]);}catch{badgeTestUntil40=0;callsBadgeLast30=null;alert(w[5]);}}
 
 const callsBadgeDate30=d=>[d.getFullYear(),d.getMonth(),d.getDate()].join('-');
 const callsBadgeMinute30=d=>d.getHours()*60+d.getMinutes();
-function callsBadgeState30(now){return {day:callsBadgeDate30(now),minute:callsBadgeMinute30(now),pending:0,seen:new Set()};}
+function callsBadgeState30(now){return {day:callsBadgeDate30(now),ackMinute:-1,pending:0};}
 function callsBadgeAdvance30(state,now,times,active){
  const day=callsBadgeDate30(now),minute=callsBadgeMinute30(now);
- if(day!==state.day){state.day=day;state.minute=-1;state.pending=0;state.seen.clear();}
- if(!active){state.minute=minute;state.pending=0;state.seen.clear();return 0;}
- if(minute<state.minute){state.minute=minute;return state.pending;}
- for(const time of times){const [h,m]=time.split(':').map(Number),n=h*60+m;if(n>state.minute&&n<=minute&&!state.seen.has(time)){state.seen.add(time);state.pending++;}}
- state.minute=minute;return state.pending;
+ if(day!==state.day){state.day=day;state.ackMinute=-1;state.pending=0;}
+ if(!active){state.pending=0;return 0;}
+ const sorted=[...times].sort();let ordinal=0,latest=-1;
+ for(let i=0;i<sorted.length;i++){const [h,m]=sorted[i].split(':').map(Number),n=h*60+m;if(n<=minute){ordinal=i+1;latest=n;}else break;}
+ state.pending=latest>state.ackMinute?ordinal:0;return state.pending;
 }
 let callsBadgeStateLocal30=callsBadgeRead40(new Date()),callsBadgeQueue30=Promise.resolve(),callsBadgeLast30=null;
 function callsBadgeWrite30(n,force=false){
@@ -1806,8 +1824,11 @@ function callsBadgeWrite30(n,force=false){
  callsBadgeLast30=n;
  callsBadgeQueue30=callsBadgeQueue30.catch(()=>{}).then(()=>n===0&&typeof navigator.clearAppBadge==='function'?navigator.clearAppBadge():navigator.setAppBadge(n)).catch(err=>{callsBadgeLast30=null;throw err;});return callsBadgeQueue30;
 }
-function callsBadgeClear30(){badgeTestUntil40=0;callsBadgeStateLocal30=callsBadgeState30(new Date());callsBadgePersist40();callsBadgeWrite30(0,true).catch(()=>{});}
-function callsBadgeTick30(){const n=callsBadgeAdvance30(callsBadgeStateLocal30,new Date(),callsSaved29.times,callsSaved29.active);callsBadgePersist40();if(Date.now()>=badgeTestUntil40)callsBadgeWrite30(n).catch(()=>{});}
+const callsAck41=callsButton29('',null,()=>{callsBadgeClear30();callsStatus29();});
+callsAck41.id='callsAck41';callsAck41.classList.add('primary');callsAck41.hidden=true;callsHomeStatus36.after(callsAck41);
+function callsBadgePaint41(){const w=badgeOrdinalWords41[lang]||badgeOrdinalWords41.es,n=callsBadgeStateLocal30.pending;callsAck41.textContent=w[1];callsAck41.hidden=!n;callsAck41.setAttribute('aria-label',w[1]+' · '+w[2]+' '+n);}
+function callsBadgeClear30(){badgeTestUntil40=0;const now=new Date();callsBadgeStateLocal30=callsBadgeState30(now);callsBadgeStateLocal30.ackMinute=callsBadgeMinute30(now);callsBadgePersist40();callsBadgePaint41();callsBadgeWrite30(0,true).catch(()=>{});}
+function callsBadgeTick30(force=false){const n=callsBadgeAdvance30(callsBadgeStateLocal30,new Date(),callsSaved29.times,callsSaved29.active);callsBadgePersist40();callsBadgePaint41();if(Date.now()>=badgeTestUntil40)callsBadgeWrite30(n,force===true).catch(()=>{});}
 async function callsBadgeEnable30(){
  const w=()=>callsBadgeWords30[lang]||callsBadgeWords30.es;
  if(typeof navigator.setAppBadge!=='function'){alert(w()[3]);return;}
@@ -1843,11 +1864,12 @@ function callsDraw29(message=''){
 }
 function callsOpen36(){callsDraft29=[...callsSaved29.times];callsDraw29();show('callsPage36');}
 callsHome36.onclick=callsOpen36;
-const callsEnter36=pilotEnter;pilotEnter=function(session){callsEnter36(session);callsSaved29=callsLoad29();callsDraft29=[...callsSaved29.times];callsDraw29();if(!callsSaved29.setupDone)callsOpen36();};
+const callsEnter36=pilotEnter;pilotEnter=function(session){callsEnter36(session);callsSaved29=callsLoad29();callsDraft29=[...callsSaved29.times];callsDraw29();callsBadgeTick30(true);if(!callsSaved29.setupDone)callsOpen36();};
 window.addEventListener('beforeunload',e=>{if(page==='callsPage36'&&$('pilotGate').hidden){callsSync36();if(callsDirty36()){e.preventDefault();e.returnValue='';}}});
-const callsTranslate29=translate;translate=function(){callsTranslate29();if(page==='callsPage36')callsSync36();callsDraw29();if(page==='callsGuidePage36')callsGuide36();};callsDraw29();setInterval(callsStatus29,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)callsStatus29();});window.addEventListener('pageshow',callsStatus29);
+const callsTranslate29=translate;translate=function(){callsTranslate29();if(page==='callsPage36')callsSync36();callsDraw29();if(page==='callsGuidePage36')callsGuide36();callsBadgePaint41();};callsDraw29();setInterval(callsStatus29,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)callsStatus29();});window.addEventListener('pageshow',callsStatus29);
 
-callsBadgeTick30();setInterval(callsBadgeTick30,1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){badgeTestUntil40=0;callsBadgeLast30=null;callsBadgeTick30();}else if(record18)stopRecord18();});window.addEventListener("pageshow",callsBadgeTick30);
+function callsBadgeResume41(){badgeTestUntil40=0;callsBadgeTick30(true);}
+callsBadgeTick30(true);setInterval(callsBadgeTick30,1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)callsBadgeResume41();else if(record18)stopRecord18();});window.addEventListener("pageshow",callsBadgeResume41);window.addEventListener("focus",callsBadgeResume41);
 
 // Legal menu: navigation only; original documentation and storage are preserved.
 const legalMenu28Labels={es:'Legales',en:'Legal',pt:'Informações legais',fr:'Mentions légales',it:'Informazioni legali',de:'Rechtliches'};
@@ -1858,8 +1880,8 @@ translate();
 
 
 // Managed updates: no access to prayer records, vaults, PINs or pastoral data.
-const MP_RELEASE_ID_33="personal_v1_6_compact_cards_2029";
-const mpRelease33={id:MP_RELEASE_ID_33,label:'V.1.6',sequence:2029};
+const MP_RELEASE_ID_33="personal_v1_7_daily_ordinal_2030";
+const mpRelease33={id:MP_RELEASE_ID_33,label:'V.1.7',sequence:2030};
 const mpUpdateWords33={
  es:['Actualizaciones','Versión instalada','Buscar actualizaciones','Actualización automática','A partir de 30 días de la publicación. Preferentemente de 02:00 a 05:00, hora local, o al iniciar de forma segura.','Nueva actualización disponible','Actualizar ahora','Más tarde','Buscando actualizaciones…','No se detectó una nueva versión.','Sin conexión o consulta no disponible.','Preparando la actualización…','Cerrá las otras ventanas de esta aplicación y volvé a intentar.','Terminá y guardá tus tareas antes de actualizar.','Las actualizaciones son gratuitas. No es necesario reinstalar. Conservá una copia de seguridad.','Días restantes hasta la actualización automática','El dispositivo decide cuándo puede trabajar en segundo plano.','No se pudo completar la actualización. Volvé a intentar.','Abrir Actualizaciones','Actualización preparada; se aplicará al volver a abrir.','El navegador no admite actualizaciones gestionadas.'],
  en:['Updates','Installed version','Check for updates','Automatic updates','30 days after publication. Preferably 02:00–05:00 local time, or at a safe startup.','New update available','Update now','Later','Checking for updates…','No new version detected.','Offline or check unavailable.','Preparing update…','Close other windows of this app and try again.','Finish and save your work before updating.','Updates are free. No reinstallation required. Keep a backup.','Days until automatic update','The device decides when background execution is possible.','Update could not be completed. Try again.','Open Updates','Update ready; it will apply when reopened.','Managed updates are unavailable in this browser.'],
